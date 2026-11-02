@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crear reporte | RECIPU</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Leaflet: estilos del mapa -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="pagina-ciudadano">
+
+    <!-- ======================================
+         MENÚ DE NAVEGACIÓN
+    ======================================= -->
+
+    <nav class="navbar navbar-expand-lg bg-white">
+        <div class="container">
+
+            <a class="navbar-brand" href="ciudadano.html">
+                <img src="img/Logo de Recipu_ Reportes Ciudadanos.png" alt="RECIPU - Reportes Ciudadanos"
+                    class="logo-imagen">
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuReporte"
+                aria-controls="menuReporte" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuReporte">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="ciudadano.html">
+                            Mi panel
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="crear-reporte.html">
+                            Crear reporte
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="seguimiento.html">
+                            Mis reportes
+                        </a>
+                    </li>
+
+                </ul>
+
+                <div class="botones-acceso ms-lg-3">
+                    <a href="login.html" class="btn btn-login">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Salir
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- ======================================
+         CONTENIDO PRINCIPAL
+    ======================================= -->
+
+    <main class="container reporte-contenido">
+
+        <a href="ciudadano.html" class="reporte-volver">
+            <i class="bi bi-arrow-left"></i>
+            Volver a mi panel
+        </a>
+
+        <div class="reporte-encabezado">
+
+            <span class="reporte-etiqueta">
+                <i class="bi bi-geo-alt"></i>
+                Participación ciudadana
+            </span>
+
+            <h1>Crear nuevo reporte</h1>
+
+            <p>
+                Ayudanos a identificar problemas en tu comunidad.
+                Completá los datos para registrar tu reporte.
+            </p>
+
+        </div>
+
+        <!-- ======================================
+             FORMULARIO
+        ======================================= -->
+
+        <section class="reporte-tarjeta">
+
+            <form id="formCrearReporte">
+
+                <!-- CATEGORÍA -->
+
+                <div class="reporte-bloque">
+
+                    <div class="reporte-bloque-titulo">
+                        <div class="reporte-icono">
+                            <i class="bi bi-grid"></i>
+                        </div>
+
+                        <div>
+                            <h2>Tipo de problema</h2>
+                            <p>Seleccioná la categoría que mejor describa la situación.</p>
+                        </div>
+                    </div>
+
+                    <label for="categoriaReporte" class="form-label">
+                        Categoría <span class="reporte-obligatorio">*</span>
+                    </label>
+
+                    <select id="categoriaReporte" class="form-select" required>
+                        <option value="">Seleccioná una categoría</option>
+                        <option value="Calles en mal estado">Calles en mal estado</option>
+                        <option value="Alumbrado público">Alumbrado público</option>
+                        <option value="Acumulación de basura">Acumulación de basura</option>
+                        <option value="Fugas de agua">Fugas de agua</option>
+                        <option value="Aceras y espacios públicos">Aceras y espacios públicos</option>
+                        <option value="Otro">Otro problema</option>
+                    </select>
+
+                </div>
+
+                <!-- DESCRIPCIÓN -->
+
+                <div class="reporte-bloque">
+
+                    <div class="reporte-bloque-titulo">
+                        <div class="reporte-icono">
+                            <i class="bi bi-card-text"></i>
+                        </div>
+
+                        <div>
+                            <h2>Descripción del problema</h2>
+                            <p>Explicá qué sucede y cómo afecta a la comunidad.</p>
+                        </div>
+                    </div>
+
+                    <label for="descripcionReporte" class="form-label">
+                        Descripción <span class="reporte-obligatorio">*</span>
+                    </label>
+
+                    <textarea id="descripcionReporte" class="form-control" rows="5" minlength="15" maxlength="1000"
+                        placeholder="Ejemplo: Hay un hueco grande en la calle principal que dificulta el paso de los vehículos..."
+                        required></textarea>
+
+                    <small class="reporte-ayuda">
+                        Escribí al menos 15 caracteres.
+                    </small>
+
+                </div>
+
+                <!-- UBICACIÓN -->
+
+                <div class="reporte-bloque">
+
+                    <div class="reporte-bloque-titulo">
+                        <div class="reporte-icono">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div>
+                            <h2>Ubicación del problema</h2>
+                            <p>Marcá en el mapa el lugar donde ocurre la situación.</p>
+                        </div>
+                    </div>
+
+
+                    <!-- BOTÓN PARA OBTENER UBICACIÓN ACTUAL -->
+
+                    <div class="reporte-ubicacion-acciones">
+
+                        <button type="button" id="btnUbicacionActual" class="btn reporte-btn-ubicacion">
+                            <i class="bi bi-crosshair"></i>
+                            Usar mi ubicación actual
+                        </button>
+
+                    </div>
+
+                    <!-- MAPA INTERACTIVO -->
+
+                    <div id="mapaReporte" aria-label="Mapa para seleccionar ubicación"></div>
+
+
+                    <!-- INFORMACIÓN DE UBICACIÓN -->
+
+                    <div class="reporte-ubicacion-info">
+                        <i class="bi bi-info-circle"></i>
+                        Hacé clic sobre el mapa para colocar el marcador.
+                    </div>
+
+                    <p id="ubicacionSeleccionada" class="reporte-coordenadas" aria-live="polite">
+                        Todavía no seleccionaste una ubicación.
+                    </p>
+
+                    <input type="hidden" id="latitudReporte">
+                    <input type="hidden" id="longitudReporte">
+
+                </div>
+
+                <!-- EVIDENCIA FOTOGRÁFICA -->
+
+                <div class="reporte-bloque">
+
+                    <div class="reporte-bloque-titulo">
+                        <div class="reporte-icono">
+                            <i class="bi bi-camera"></i>
+                        </div>
+
+                        <div>
+                            <h2>Evidencia fotográfica</h2>
+                            <p>Adjuntá una fotografía que muestre el problema.</p>
+                        </div>
+                    </div>
+
+                    <label for="fotoReporte" class="reporte-subir-foto">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                        <strong>Seleccionar fotografía</strong>
+                        <span>Formatos JPG, PNG o WebP. Máximo 5 MB.</span>
+                    </label>
+
+                    <input type="file" id="fotoReporte" accept="image/jpeg,image/png,image/webp"
+                        class="reporte-input-foto" required>
+
+                    <div id="vistaPreviaContenedor" class="reporte-vista-previa">
+                        <img id="vistaPreviaFoto" alt="Vista previa de la fotografía seleccionada">
+                        <p id="nombreFotoReporte"></p>
+                    </div>
+
+                </div>
+
+                <!-- MENSAJE DE VALIDACIÓN -->
+
+                <div id="mensajeCrearReporte" class="registro-mensaje" role="status" aria-live="polite"></div>
+
+                <!-- BOTONES -->
+
+                <div class="reporte-botones">
+
+                    <a href="ciudadano.html" class="btn reporte-btn-cancelar">
+                        Cancelar
+                    </a>
+
+                    <button type="submit" class="btn reporte-btn-enviar">
+                        <i class="bi bi-send"></i>
+                        Enviar reporte
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer class="footer-recipu text-center">
+        <div class="container">
+            <p>© 2026 RECIPU - Reportes Ciudadanos</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- JavaScript propio -->
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>

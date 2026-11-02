@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RECIPU | Mejorá tu comunidad</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- menu de navegacion -->
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white">
+            <div class="container">
+
+
+
+                <!-- Logotipo principal de RECIPU -->
+
+                <a class="navbar-brand logo-recipu" href="index.html">
+                    <img src="img/Logo de Recipu_ Reportes Ciudadanos.png" alt="RECIPU - Reportes Ciudadanos"
+                        class="logo-imagen">
+                </a>
+
+
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="index.html">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#como-funciona">Cómo funciona</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="crear-reporte.html">Reportar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="seguimiento.html">Seguimiento</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#sobre-recipu">Sobre RECIPU</a>
+                        </li>
+                    </ul>
+
+                    <div class="botones-acceso d-flex gap-2">
+                        <a href="login.html" class="btn btn-login">
+                            Iniciar sesión
+                        </a>
+                        <a href="registro.html" class="btn btn-registro">
+                            <i class="bi bi-person-plus-fill"></i>
+                            Crear cuenta
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- seccion principal -->
+        <section class="hero">
+            <div class="container">
+                <div class="row align-items-center">
+
+                    <div class="col-lg-6 hero-texto">
+
+                        <span class="etiqueta">
+                            ✦ Tu cantón, mejor para todos
+                        </span>
+
+                        <h1>
+                            Reportá, seguí y mejorá
+                            <span>tu comunidad</span>
+                        </h1>
+
+                        <p>
+                            Una plataforma simple y moderna para reportar
+                            problemas del entorno y darles seguimiento
+                            con tu municipalidad.
+                        </p>
+
+                        <div class="hero-botones d-flex flex-wrap gap-3">
+                            <a href="crear-reporte.html" class="btn btn-principal">
+                                <i class="bi bi-send-fill"></i>
+                                Reportar un problema
+                            </a>
+
+                            <a href="seguimiento.html" class="btn btn-secundario">
+                                <i class="bi bi-list-ul"></i>
+                                Ver mis reportes
+                            </a>
+                        </div>
+
+                    </div>
+
+                    <!-- imagen principal -->
+                    <div class="col-lg-6 hero-imagen">
+
+                        <div class="contenedor-telefono">
+                            <img src="img/telefono-recipu.png" alt="Vista de RECIPU en un teléfono"
+                                class="img-fluid telefono">
+
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        
+<!-- SECCIÓN DE BENEFICIOS -->
+
+<section class="beneficios">
+
+    <div class="container">
+
+        <div class="beneficios-contenedor">
+
+            <div class="row g-0 text-center">
+
+                <!-- Beneficio 1 -->
+                <div class="col-md-3 beneficio">
+                    <div class="beneficio-icono icono-rapido">
+                        <i class="bi bi-lightning-charge-fill"></i>
+                    </div>
+
+                    <h3>Rápido</h3>
+                    <p>Registrá tu reporte en<br>pocos minutos.</p>
+                </div>
+
+                <!-- Beneficio 2 -->
+                <div class="col-md-3 beneficio">
+                    <div class="beneficio-icono icono-preciso">
+                        <i class="bi bi-geo-alt-fill"></i>
+                    </div>
+
+                    <h3>Preciso</h3>
+                    <p>Indicá la ubicación exacta<br>del problema.</p>
+                </div>
+
+                <!-- Beneficio 3 -->
+                <div class="col-md-3 beneficio">
+                    <div class="beneficio-icono icono-evidencia">
+                        <i class="bi bi-image-fill"></i>
+                    </div>
+
+                    <h3>Con evidencia</h3>
+                    <p>Adjuntá fotos del incidente.</p>
+                </div>
+
+                <!-- Beneficio 4 -->
+                <div class="col-md-3 beneficio">
+                    <div class="beneficio-icono icono-transparente">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+
+                    <h3>Transparente</h3>
+                    <p>Consultá el estado y avance<br>de tu reporte.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+    </main>
+
+    <!-- pie de pagina -->
+    <footer id="sobre-recipu" class="footer-recipu">
+        <div class="container text-center">
+            <p>RECIPU — Reportes Civiles a Entidades Públicas</p>
+            <p>Una comunidad mejor comienza con tu participación.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript propio -->
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
