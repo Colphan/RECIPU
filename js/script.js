@@ -150,11 +150,61 @@ if (formCrearReporte) {
         document.getElementById("longitudReporte").value = longitud;
 
         // Mostrar las coordenadas seleccionadas
-        document.getElementById("ubicacionSeleccionada").textContent =
-            "Ubicación seleccionada: " +
-            latitud.toFixed(6) + ", " +
-            longitud.toFixed(6);
+       obtenerDireccion(latitud, longitud);
     }
+
+
+let ultimaConsulta = 0;
+
+async function obtenerDireccion(latitud, longitud) {
+
+    const consulta = ++ultimaConsulta;
+
+    const ubicacion = document.getElementById(
+        "ubicacionSeleccionada"
+    );
+
+    ubicacion.textContent = "Buscando dirección...";
+
+    try {
+
+        const url =
+            "https://nominatim.openstreetmap.org/reverse" +
+            "?format=jsonv2" +
+            "&lat=" + latitud +
+            "&lon=" + longitud +
+            "&addressdetails=1" +
+            "&accept-language=es";
+
+        const respuesta = await fetch(url);
+
+        if (!respuesta.ok) {
+            throw new Error("Error al consultar dirección");
+        }
+
+        const datos = await respuesta.json();
+
+        if (consulta !== ultimaConsulta) {
+            return;
+        }
+
+        ubicacion.textContent = datos.display_name
+            ? "Dirección: " + datos.display_name
+            : "No encontramos una dirección exacta.";
+
+    } catch (error) {
+
+        if (consulta !== ultimaConsulta) {
+            return;
+        }
+
+        ubicacion.textContent =
+    "No fue posible obtener la dirección exacta. Intentá seleccionar otro punto del mapa.";
+
+        console.error(error);
+    }
+}
+
 
     // ======================================
     // 3. SELECCIONAR UBICACIÓN MANUALMENTE
@@ -1126,5 +1176,403 @@ if (tablaAdmin) {
 
     }
 
+
+}
+
+//==========================================================================================
+// ======================================
+// PANTALLA DE COMUNIDAD - RECIPU
+// ======================================
+
+const listaComunidad = document.getElementById("listaComunidad");
+
+if (listaComunidad) {
+
+    // Elementos de la pantalla
+
+    const buscarComunidad =
+        document.getElementById("buscarComunidad");
+
+    const filtroComunidad =
+        document.getElementById("filtroComunidad");
+
+    const totalComunidad =
+        document.getElementById("totalComunidad");
+
+
+    // ======================================
+    // MOSTRAR ESTADO INICIAL
+    // ======================================
+
+    function mostrarComunidad() {
+
+        totalComunidad.textContent = "0 reportes encontrados";
+
+        listaComunidad.innerHTML = `
+            <div class="col-12">
+
+                <div class="seguimiento-vacio">
+
+                    <div class="seguimiento-vacio-icono">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <h3>Todavía no hay reportes comunitarios</h3>
+
+                    <p>
+                        Los reportes de los ciudadanos aparecerán
+                        aquí cuando estén disponibles.
+                    </p>
+
+                    <a href="crear-reporte.html"
+                       class="btn seguimiento-btn-nuevo">
+
+                        <i class="bi bi-plus-circle"></i>
+                        Crear reporte
+
+                    </a>
+
+                </div>
+
+            </div>
+        `;
+
+    }
+
+
+    // ======================================
+    // CONSULTAR REPORTES
+    // ======================================
+
+    function consultarReportesComunidad() {
+
+        const busqueda =
+            buscarComunidad.value.trim();
+
+        const estado =
+            filtroComunidad.value;
+
+        // Estos parámetros se enviarán al backend
+        // cuando conectemos Node.js y MySQL.
+
+        console.log("Búsqueda:", busqueda);
+        console.log("Estado:", estado);
+
+    }
+
+
+    // ======================================
+    // EVENTOS
+    // ======================================
+
+    buscarComunidad.addEventListener(
+        "input",
+        consultarReportesComunidad
+    );
+
+    filtroComunidad.addEventListener(
+        "change",
+        consultarReportesComunidad
+    );
+
+
+    // Inicializar pantalla
+
+    mostrarComunidad();
+
+}
+
+// ======================================
+// DETALLE DEL REPORTE - RECIPU
+// ======================================
+
+const contenidoDetalle =
+    document.getElementById("contenidoDetalle");
+
+if (contenidoDetalle) {
+
+    // ======================================
+    // 1. IDENTIFICAR EL REPORTE
+    // ======================================
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const idReporte = Number(parametros.get("id"));
+
+    const detalleNoEncontrado =
+        document.getElementById("detalleNoEncontrado");
+
+
+    // ======================================
+    // 2. NAVEGACIÓN
+    // ======================================
+
+    const volverDetalle =
+        document.getElementById("volverDetalle");
+
+    if (parametros.get("origen") === "seguimiento") {
+
+        volverDetalle.href = "seguimiento.html";
+
+        volverDetalle.innerHTML =
+            '<i class="bi bi-arrow-left"></i> Volver a mis reportes';
+
+    }
+
+
+    // ======================================
+    // 3. MOSTRAR INFORMACIÓN DEL REPORTE
+    // ======================================
+
+    function mostrarDetalleReporte(reporte) {
+
+        detalleNoEncontrado.hidden = true;
+
+        contenidoDetalle.hidden = false;
+
+        document.getElementById("detalleCodigo").textContent =
+            "Reporte #" + reporte.id;
+
+        document.getElementById("detalleCategoria").textContent =
+            reporte.categoria;
+
+        document.getElementById("detalleFecha").textContent =
+            "Fecha de registro: " + reporte.fecha;
+
+        document.getElementById("detalleDescripcion").textContent =
+            reporte.descripcion;
+
+        document.getElementById("detalleDireccion").textContent =
+            reporte.direccion;
+
+
+        // Mostrar estado
+
+        const estado =
+            document.getElementById("detalleEstado");
+
+        estado.textContent = reporte.estado;
+
+        estado.className = "comunidad-estado";
+
+        if (reporte.estado === "recibido") {
+
+            estado.classList.add("comunidad-estado-recibido");
+
+        } else if (reporte.estado === "en proceso") {
+
+            estado.classList.add("comunidad-estado-proceso");
+
+        } else if (reporte.estado === "resuelto") {
+
+            estado.classList.add("comunidad-estado-resuelto");
+
+        }
+
+
+        // Mostrar prioridad
+
+        const nivel = calcularPrioridad(reporte);
+
+        const prioridad =
+            document.getElementById("detallePrioridad");
+
+        prioridad.textContent = "Prioridad " + nivel;
+
+        prioridad.className =
+            "prioridad-recipu prioridad-" + nivel;
+
+
+        // Mostrar contador de votos
+
+        const zonaVotos =
+            document.getElementById("detalleZonaVotos");
+
+        zonaVotos.textContent = reporte.votos + " votos";
+
+
+        // Mostrar mapa
+
+        mostrarMapaDetalle(
+            reporte.latitud,
+            reporte.longitud,
+            reporte.direccion
+        );
+
+    }
+
+
+    // ======================================
+    // 4. MAPA DEL REPORTE
+    // ======================================
+
+    let mapaDetalle = null;
+
+    function mostrarMapaDetalle(latitud, longitud, direccion) {
+
+        const contenedor =
+            document.getElementById("mapaDetalle");
+
+        if (typeof L === "undefined") {
+
+            contenedor.textContent =
+                "No fue posible cargar el mapa.";
+
+            return;
+
+        }
+
+        if (
+            latitud == null ||
+            longitud == null ||
+            latitud === "" ||
+            longitud === "" ||
+            !Number.isFinite(Number(latitud)) ||
+            !Number.isFinite(Number(longitud)) ||
+            Math.abs(Number(latitud)) > 90 ||
+            Math.abs(Number(longitud)) > 180
+        ) {
+
+            contenedor.textContent =
+                "La ubicación no está disponible.";
+
+            return;
+
+        }
+
+        // Eliminar mapa anterior si existe
+
+        if (mapaDetalle) {
+
+            mapaDetalle.remove();
+
+        }
+
+        contenedor.textContent = "";
+
+        // Crear mapa
+
+        mapaDetalle = L.map("mapaDetalle").setView(
+            [Number(latitud), Number(longitud)],
+            16
+        );
+
+        L.tileLayer(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                maxZoom: 19,
+                referrerPolicy: "strict-origin-when-cross-origin"
+            }
+        ).addTo(mapaDetalle);
+
+
+        // Crear marcador
+
+        const marcador = L.marker([
+            Number(latitud),
+            Number(longitud)
+        ]).addTo(mapaDetalle);
+
+
+        // Mostrar dirección al seleccionar el marcador
+
+        const textoMapa = document.createElement("span");
+
+        textoMapa.textContent = direccion;
+
+        marcador.bindPopup(textoMapa);
+
+    }
+
+
+    // ======================================
+    // 5. COMENTARIOS
+    // ======================================
+
+    const formComentario =
+        document.getElementById("formComentario");
+
+    const textoComentario =
+        document.getElementById("textoComentario");
+
+    const contadorComentario =
+        document.getElementById("contadorComentario");
+
+    const mensajeComentario =
+        document.getElementById("mensajeComentario");
+
+
+    // Contador de caracteres
+
+    textoComentario.addEventListener("input", function () {
+
+        contadorComentario.textContent =
+            textoComentario.value.length + " / 500 caracteres";
+
+    });
+
+
+    // Validar comentario
+
+    formComentario.addEventListener("submit", function (evento) {
+
+        evento.preventDefault();
+
+        const comentario = textoComentario.value.trim();
+
+        if (comentario.length < 3 || comentario.length > 500) {
+
+            mensajeComentario.className =
+                "registro-mensaje error";
+
+            mensajeComentario.textContent =
+                "El comentario debe tener entre 3 y 500 caracteres.";
+
+            return;
+
+        }
+
+        // El comentario se enviará al backend posteriormente.
+
+        mensajeComentario.className =
+            "registro-mensaje exito";
+
+        mensajeComentario.textContent =
+            "Comentario válido. El envío se habilitará al conectar la base de datos.";
+
+    });
+
+
+    // ======================================
+    // 6. CONSULTAR REPORTE
+    // ======================================
+
+    if (!Number.isInteger(idReporte) || idReporte <= 0) {
+
+        contenidoDetalle.hidden = true;
+
+        detalleNoEncontrado.hidden = false;
+
+    } else {
+
+        // Aquí realizaremos la consulta al backend
+        // utilizando el identificador del reporte.
+
+        console.log("Reporte solicitado:", idReporte);
+
+        contenidoDetalle.hidden = true;
+
+        detalleNoEncontrado.hidden = false;
+
+        detalleNoEncontrado.querySelector("h2").textContent =
+            "Detalle del reporte no disponible";
+
+        detalleNoEncontrado.querySelector("p").textContent =
+            "La consulta de reportes se habilitará al conectar la base de datos.";
+
+    }
 
 }
