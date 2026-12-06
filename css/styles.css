@@ -2355,3 +2355,286 @@ html {
         flex-wrap: wrap;
     }
 }
+
+
+/* ==========================================
+   CÓMO FUNCIONA
+========================================== */
+
+/* Desplazamiento suave */
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* Sección principal */
+
+.como-funciona {
+    padding: 90px 0;
+    background-color: #F6F7FF;
+    scroll-margin-top: 80px;
+}
+
+/* Encabezado */
+
+.como-funciona-encabezado {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.como-funciona-etiqueta {
+    display: inline-block;
+    padding: 9px 17px;
+    margin-bottom: 20px;
+
+    background-color: #EDE9FE;
+    color: #6366F1;
+
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.como-funciona-etiqueta i {
+    margin-right: 5px;
+}
+
+.como-funciona-encabezado h2 {
+    color: #20253B;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.como-funciona-encabezado p {
+    color: #697187;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* Tarjetas */
+
+.como-funciona-tarjeta {
+    display: flex;
+    flex-direction: column;
+
+    height: 100%;
+    padding: 32px;
+
+    background-color: white;
+    border: 1px solid #ECEEFA;
+    border-radius: 23px;
+
+    box-shadow: 0 10px 30px rgba(40, 45, 90, 0.04);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.como-funciona-tarjeta:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 35px rgba(40, 45, 90, 0.10);
+}
+
+/* Iconos y números */
+
+.como-funciona-superior {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.como-funciona-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 65px;
+    height: 65px;
+
+    background-color: #EDE9FE;
+    color: #6366F1;
+
+    border-radius: 18px;
+    font-size: 29px;
+}
+
+.como-funciona-numero {
+    color: #A5B4FC;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+/* Textos */
+
+.como-funciona-tarjeta h3 {
+    color: #20253B;
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.como-funciona-tarjeta p {
+    color: #697187;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 28px;
+}
+
+/* Enlaces */
+
+.como-funciona-enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: auto;
+
+    color: #6366F1;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.como-funciona-enlace:hover {
+    color: #243B80;
+}
+
+.como-funciona-enlace i {
+    transition: transform 0.3s ease;
+}
+
+.como-funciona-enlace:hover i {
+    transform: translateX(5px);
+}
+
+/* Diseño para celulares */
+
+@media (max-width: 767px) {
+
+    .como-funciona {
+        padding: 65px 0;
+    }
+
+    .como-funciona-encabezado h2 {
+        font-size: 29px;
+    }
+
+    .como-funciona-tarjeta {
+        padding: 27px;
+    }
+}
+
+/* ======================================
+   VOTACIÓN COMUNITARIA - RECIPU
+====================================== */
+
+.seguimiento-tarjeta-voto {
+    background-color: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(36, 59, 128, 0.05);
+}
+
+.seguimiento-tarjeta-voto h3 {
+    color: #243B80;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.seguimiento-tarjeta-voto p {
+    color: #64748B;
+    font-size: 15px;
+}
+
+.seguimiento-zona-votos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.seguimiento-zona-votos span {
+    color: #243B80;
+    font-weight: 600;
+}
+
+.btn-votar-recipu {
+    background-color: #6366F1;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn-votar-recipu:hover:not(:disabled) {
+    background-color: #243B80;
+}
+
+.btn-votar-recipu:disabled {
+    background-color: #EDE9FE;
+    color: #6366F1;
+    cursor: default;
+}
+
+
+/* ======================================
+   PRIORIDAD DE REPORTES - RECIPU
+====================================== */
+
+.prioridad-recipu {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+/* Prioridad alta */
+
+.prioridad-alta {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* Prioridad media */
+
+.prioridad-media {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+/* Prioridad baja */
+
+.prioridad-baja {
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+/* ======================================
+   GESTIÓN DE ESTADOS - ADMINISTRADOR
+====================================== */
+
+.admin-selector-estado {
+    min-width: 135px;
+    border-radius: 10px;
+    border: 1px solid #E2E8F0;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #243B80;
+    background-color: #FFFFFF;
+    cursor: pointer;
+}
+
+.admin-selector-estado:focus {
+    border-color: #6366F1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}

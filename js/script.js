@@ -27,7 +27,7 @@ const formLogin = document.getElementById("formLogin");
 // Comprobar que estamos en la página del login
 if (formLogin) {
 
-    formLogin.addEventListener("submit", function(evento) {
+    formLogin.addEventListener("submit", function (evento) {
 
         // Evitar que la página se recargue
         evento.preventDefault();
@@ -51,7 +51,7 @@ const formRegistro = document.getElementById("formRegistro");
 
 if (formRegistro) {
 
-    formRegistro.addEventListener("submit", function(evento) {
+    formRegistro.addEventListener("submit", function (evento) {
 
         // Evitar que la página se recargue
         evento.preventDefault();
@@ -99,9 +99,9 @@ if (formRegistro) {
 }
 
 
- // ======================================
- // CREAR REPORTE
- // ======================================
+// ======================================
+// CREAR REPORTE
+// ======================================
 
 const formCrearReporte = document.getElementById("formCrearReporte");
 
@@ -115,8 +115,8 @@ if (formCrearReporte) {
     const mapa = L.map("mapaReporte").setView([9.93, -84.09], 10);
 
     // Cargar el mapa de OpenStreetMap
-   
-  L.tileLayer(
+
+    L.tileLayer(
         "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -161,7 +161,7 @@ if (formCrearReporte) {
     // ======================================
 
     // Cuando el usuario hace clic sobre el mapa
-    mapa.on("click", function(evento) {
+    mapa.on("click", function (evento) {
 
         const latitud = evento.latlng.lat;
         const longitud = evento.latlng.lng;
@@ -179,7 +179,7 @@ if (formCrearReporte) {
 
     if (btnUbicacionActual) {
 
-        btnUbicacionActual.addEventListener("click", function() {
+        btnUbicacionActual.addEventListener("click", function () {
 
             // Comprobar si el navegador permite geolocalización
             if (!navigator.geolocation) {
@@ -197,7 +197,7 @@ if (formCrearReporte) {
             navigator.geolocation.getCurrentPosition(
 
                 // Si la ubicación se obtiene correctamente
-                function(posicion) {
+                function (posicion) {
 
                     const latitud = posicion.coords.latitude;
                     const longitud = posicion.coords.longitude;
@@ -217,7 +217,7 @@ if (formCrearReporte) {
                 },
 
                 // Si ocurre un error
-                function(error) {
+                function (error) {
 
                     let mensaje = "No fue posible obtener tu ubicación.";
 
@@ -291,7 +291,7 @@ if (formCrearReporte) {
     }
 
     // Detectar cuando el usuario selecciona una fotografía
-    fotoReporte.addEventListener("change", function() {
+    fotoReporte.addEventListener("change", function () {
 
         // Limpiar la imagen anterior
         if (urlFotoAnterior) {
@@ -361,7 +361,7 @@ if (formCrearReporte) {
     // 6. VALIDACIÓN DEL FORMULARIO
     // ======================================
 
-    formCrearReporte.addEventListener("submit", function(evento) {
+    formCrearReporte.addEventListener("submit", function (evento) {
 
         // Evitar que la página se recargue
         evento.preventDefault();
@@ -484,6 +484,31 @@ if (formCrearReporte) {
 
 
 // ======================================
+// CALCULAR PRIORIDAD DE REPORTES
+// ======================================
+
+function calcularPrioridad(reporte) {
+
+    // Obtener urgencia y votos del reporte
+    const urgencia = Number(reporte.urgencia) || 1;
+    const votos = Number(reporte.votos) || 0;
+
+    // Calcular el puntaje
+    const puntaje = (urgencia * 10) + votos;
+
+    // Determinar prioridad
+    if (puntaje >= 40) {
+        return "alta";
+    }
+
+    if (puntaje >= 20) {
+        return "media";
+    }
+
+    return "baja";
+}
+
+// ======================================
 // SEGUIMIENTO DE REPORTES
 // ======================================
 
@@ -495,23 +520,75 @@ if (listaReportes) {
     const buscarReporte = document.getElementById("buscarReporte");
     const filtroEstado = document.getElementById("filtroEstado");
 
-    
-    const reportes = [];
+
 
     // ======================================
-    // MOSTRAR REPORTES
+    // REPORTES DE PRUEBA
+    // ======================================
+
+    const reportes = [
+        {
+            id: 1,
+            categoria: "Alumbrado público",
+            descripcion: "Una lámpara de la calle no funciona durante la noche.",
+            estado: "recibido",
+            votos: 12,
+            urgencia: 2
+        },
+        {
+            id: 2,
+            categoria: "Fuga de agua",
+            descripcion: "Hay una fuga de agua importante en la vía pública.",
+            estado: "en proceso",
+            votos: 25,
+            urgencia: 3
+        },
+        {
+            id: 3,
+            categoria: "Acumulación de basura",
+            descripcion: "Hay basura acumulada cerca de una parada de autobús.",
+            estado: "resuelto",
+            votos: 4,
+            urgencia: 1
+        }
+    ];
+
+    // ======================================
+    // RECUPERAR VOTOS GUARDADOS
+    // ======================================
+
+    reportes.forEach(function (reporte) {
+
+        const votosGuardados = localStorage.getItem(
+            "recipu_total_votos_" + reporte.id
+        );
+
+        // Si existen votos guardados, recuperarlos
+        if (votosGuardados !== null) {
+
+            const total = Number(votosGuardados);
+
+            if (Number.isFinite(total) && total >= 0) {
+                reporte.votos = total;
+            }
+        }
+
+    });
+
+
+
+
+    // ======================================
+    // MOSTRAR REPORTES Y VOTACIONES
     // ======================================
 
     function mostrarReportes() {
 
-        // Obtener el texto del buscador
         const busqueda = buscarReporte.value.trim().toLowerCase();
-
-        // Obtener el estado seleccionado
         const estado = filtroEstado.value;
 
-        // Filtrar los reportes
-        const reportesFiltrados = reportes.filter(function(reporte) {
+        // Filtrar por categoría, descripción y estado
+        const reportesFiltrados = reportes.filter(function (reporte) {
 
             const coincideBusqueda =
                 reporte.categoria.toLowerCase().includes(busqueda) ||
@@ -522,15 +599,12 @@ if (listaReportes) {
                 reporte.estado === estado;
 
             return coincideBusqueda && coincideEstado;
-
         });
 
-        // Si no existen reportes, mostrar el mensaje inicial
-        if (reportes.length === 0) {
-            return;
-        }
+        // Limpiar la lista antes de mostrar resultados
+        listaReportes.innerHTML = "";
 
-        // Si existen reportes pero ninguno coincide
+        // Mostrar mensaje si no hay coincidencias
         if (reportesFiltrados.length === 0) {
 
             listaReportes.innerHTML = `
@@ -543,8 +617,105 @@ if (listaReportes) {
             return;
         }
 
+        // Crear una tarjeta por cada reporte
+        reportesFiltrados.forEach(function (reporte) {
 
+            const tarjeta = document.createElement("article");
+            tarjeta.className = "seguimiento-tarjeta-voto";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = reporte.categoria;
+
+            const descripcion = document.createElement("p");
+            descripcion.textContent = reporte.descripcion;
+
+            const estadoReporte = document.createElement("p");
+            estadoReporte.textContent = "Estado: " + reporte.estado;
+
+
+            // ======================================
+            // MOSTRAR PRIORIDAD
+            // ======================================
+
+            const prioridad = document.createElement("span");
+
+            function actualizarPrioridad() {
+
+                const nivel = calcularPrioridad(reporte);
+
+                prioridad.className = "prioridad-recipu prioridad-" + nivel;
+
+                prioridad.textContent =
+                    "Prioridad " + nivel.charAt(0).toUpperCase() + nivel.slice(1);
+            }
+
+            actualizarPrioridad();
+
+
+            const votos = document.createElement("span");
+            votos.textContent = reporte.votos + " votos";
+
+            const botonVotar = document.createElement("button");
+            botonVotar.type = "button";
+            botonVotar.className = "btn-votar-recipu";
+
+            const yaVoto = localStorage.getItem(
+                "recipu_voto_" + reporte.id
+            ) === "true";
+
+            botonVotar.textContent = yaVoto
+                ? "Apoyado"
+                : "Apoyar reporte";
+
+            botonVotar.disabled = yaVoto;
+
+            // Registrar un voto de demostración
+            botonVotar.addEventListener("click", function () {
+
+                if (localStorage.getItem(
+                    "recipu_voto_" + reporte.id
+                ) === "true") {
+                    return;
+                }
+
+                reporte.votos++;
+                actualizarPrioridad();
+
+                // Guardar el contador actualizado
+                localStorage.setItem(
+                    "recipu_total_votos_" + reporte.id,
+                    reporte.votos
+                );
+
+                localStorage.setItem(
+                    "recipu_voto_" + reporte.id,
+                    "true"
+                );
+
+                votos.textContent = reporte.votos + " votos";
+                botonVotar.textContent = "Apoyado";
+                botonVotar.disabled = true;
+            });
+
+            const zonaVotos = document.createElement("div");
+            zonaVotos.className = "seguimiento-zona-votos";
+
+            zonaVotos.appendChild(votos);
+            zonaVotos.appendChild(botonVotar);
+
+            tarjeta.appendChild(titulo);
+            tarjeta.appendChild(descripcion);
+            tarjeta.appendChild(estadoReporte);
+            tarjeta.appendChild(prioridad);
+            tarjeta.appendChild(zonaVotos);
+
+            listaReportes.appendChild(tarjeta);
+        });
     }
+
+    // Mostrar reportes al cargar la página
+    mostrarReportes();
+
 
     // ======================================
     // EVENTOS DEL BUSCADOR Y FILTROS
@@ -587,7 +758,84 @@ if (tablaAdmin) {
     const totalResueltos =
         document.getElementById("adminResueltos");
 
-    const reportesAdmin = [];
+
+    // ======================================
+    // REPORTES DE DEMOSTRACIÓN
+    // ======================================
+
+    const reportesAdmin = [
+        {
+            id: 1,
+            categoria: "Alumbrado público",
+            descripcion: "Una lámpara de la calle no funciona durante la noche.",
+            fecha: "2026-11-01",
+            estado: "recibido",
+            votos: 12,
+            urgencia: 2
+        },
+        {
+            id: 2,
+            categoria: "Fuga de agua",
+            descripcion: "Hay una fuga de agua importante en la vía pública.",
+            fecha: "2026-11-02",
+            estado: "en proceso",
+            votos: 25,
+            urgencia: 3
+        },
+        {
+            id: 3,
+            categoria: "Acumulación de basura",
+            descripcion: "Hay basura acumulada cerca de una parada de autobús.",
+            fecha: "2026-11-03",
+            estado: "resuelto",
+            votos: 4,
+            urgencia: 1
+        }
+    ];
+
+    // Recuperar los votos guardados durante las pruebas
+    reportesAdmin.forEach(function (reporte) {
+
+        const votosGuardados = localStorage.getItem(
+            "recipu_total_votos_" + reporte.id
+        );
+
+        if (votosGuardados !== null) {
+
+            const total = Number(votosGuardados);
+
+            if (Number.isFinite(total) && total >= 0) {
+                reporte.votos = total;
+            }
+        }
+    });
+
+
+    // ======================================
+    // RECUPERAR ESTADOS GUARDADOS
+    // ======================================
+
+    reportesAdmin.forEach(function(reporte) {
+
+        // Buscar si el administrador modificó el estado
+        const estadoGuardado = localStorage.getItem(
+            "recipu_estado_" + reporte.id
+        );
+
+        // Verificar que sea un estado permitido
+        const estadosPermitidos = [
+            "recibido",
+            "en proceso",
+            "resuelto"
+        ];
+
+        if (estadosPermitidos.includes(estadoGuardado)) {
+            reporte.estado = estadoGuardado;
+        }
+
+    });
+
+
 
     // ======================================
     // 2. ACTUALIZAR ESTADÍSTICAS
@@ -611,8 +859,9 @@ if (tablaAdmin) {
 
     }
 
+
     // ======================================
-    // 3. FILTRAR REPORTES
+    // FILTRAR Y MOSTRAR REPORTES
     // ======================================
 
     function filtrarReportesAdmin() {
@@ -620,7 +869,8 @@ if (tablaAdmin) {
         const busqueda = buscarAdmin.value.trim().toLowerCase();
         const estado = filtroAdmin.value;
 
-        const reportesFiltrados = reportesAdmin.filter(function(reporte) {
+        // Filtrar por búsqueda y estado
+        const reportesFiltrados = reportesAdmin.filter(function (reporte) {
 
             const coincideBusqueda =
                 reporte.categoria.toLowerCase().includes(busqueda) ||
@@ -631,18 +881,153 @@ if (tablaAdmin) {
                 reporte.estado === estado;
 
             return coincideBusqueda && coincideEstado;
-
         });
 
-        // Por ahora no hay reportes en la base de datos.
-        if (reportesAdmin.length === 0) {
+        // Ordenar por puntaje de prioridad, de mayor a menor
+        reportesFiltrados.sort(function (a, b) {
+
+            const puntajeA = (a.urgencia * 10) + a.votos;
+            const puntajeB = (b.urgencia * 10) + b.votos;
+
+            return puntajeB - puntajeA;
+        });
+
+        // Limpiar la tabla
+        tablaAdmin.innerHTML = "";
+
+        // Mostrar mensaje cuando no hay resultados
+        if (reportesFiltrados.length === 0) {
+
+            const filaVacia = document.createElement("tr");
+            const celdaVacia = document.createElement("td");
+
+            celdaVacia.colSpan = 7;
+            celdaVacia.className = "admin-tabla-vacia";
+            celdaVacia.textContent = "No encontramos reportes.";
+
+            filaVacia.appendChild(celdaVacia);
+            tablaAdmin.appendChild(filaVacia);
+
             return;
         }
 
+        // Crear una fila por cada reporte
+        reportesFiltrados.forEach(function (reporte) {
 
-        console.log("Reportes filtrados:", reportesFiltrados.length);
+            const fila = document.createElement("tr");
 
+            function agregarCelda(texto) {
+                const celda = document.createElement("td");
+                celda.textContent = texto;
+                fila.appendChild(celda);
+                return celda;
+            }
+
+           
+            agregarCelda(reporte.id);
+            agregarCelda(reporte.categoria);
+            agregarCelda(reporte.fecha);
+
+            // ======================================
+            // SELECTOR PARA CAMBIAR EL ESTADO
+            // ======================================
+
+            const celdaEstado = document.createElement("td");
+
+            const selectorEstado = document.createElement("select");
+
+            selectorEstado.className =
+                "form-select form-select-sm admin-selector-estado";
+
+            // Opciones disponibles
+            const estados = [
+                { valor: "recibido", texto: "Recibido" },
+                { valor: "en proceso", texto: "En proceso" },
+                { valor: "resuelto", texto: "Resuelto" }
+            ];
+
+            estados.forEach(function(estado) {
+
+                const opcion = document.createElement("option");
+
+                opcion.value = estado.valor;
+                opcion.textContent = estado.texto;
+
+                selectorEstado.appendChild(opcion);
+            });
+
+            // Mostrar el estado actual
+            selectorEstado.value = reporte.estado;
+
+            // Detectar cuando el administrador cambia el estado
+            selectorEstado.addEventListener("change", function() {
+
+                const nuevoEstado = selectorEstado.value;
+
+                // Actualizar el reporte
+                reporte.estado = nuevoEstado;
+
+                // Guardar el estado en el navegador
+                localStorage.setItem(
+                    "recipu_estado_" + reporte.id,
+                    nuevoEstado
+                );
+
+                // Actualizar las estadísticas
+                actualizarEstadisticasAdmin();
+
+                // Actualizar la tabla y respetar los filtros
+                filtrarReportesAdmin();
+            });
+
+            celdaEstado.appendChild(selectorEstado);
+            fila.appendChild(celdaEstado);
+
+            // Continuar con las demás columnas
+            agregarCelda(reporte.votos);
+
+
+            // Calcular y mostrar prioridad
+            const nivel = calcularPrioridad(reporte);
+
+            const celdaPrioridad = document.createElement("td");
+            const etiqueta = document.createElement("span");
+
+            etiqueta.className =
+                "prioridad-recipu prioridad-" + nivel;
+
+            etiqueta.textContent =
+                nivel.charAt(0).toUpperCase() + nivel.slice(1);
+
+            celdaPrioridad.appendChild(etiqueta);
+            fila.appendChild(celdaPrioridad);
+
+            // Acción provisional para consultar el reporte
+            const celdaAcciones = document.createElement("td");
+            const botonVer = document.createElement("button");
+
+            botonVer.type = "button";
+            botonVer.className = "btn btn-sm btn-outline-primary";
+            botonVer.textContent = "Ver detalle";
+
+            botonVer.addEventListener("click", function () {
+                alert(
+                    "Reporte #" + reporte.id + "\n" +
+                    "Categoría: " + reporte.categoria + "\n" +
+                    "Descripción: " + reporte.descripcion + "\n" +
+                    "Estado: " + reporte.estado + "\n" +
+                    "Votos: " + reporte.votos + "\n" +
+                    "Prioridad: " + nivel
+                );
+            });
+
+            celdaAcciones.appendChild(botonVer);
+            fila.appendChild(celdaAcciones);
+
+            tablaAdmin.appendChild(fila);
+        });
     }
+
 
     // ======================================
     // 4. EVENTOS DE BÚSQUEDA
@@ -652,13 +1037,16 @@ if (tablaAdmin) {
 
     filtroAdmin.addEventListener("change", filtrarReportesAdmin);
 
+    // Mostrar los reportes cuando se carga el administrador
+    filtrarReportesAdmin();
+
     // ======================================
     // 5. INICIALIZAR ESTADÍSTICAS
     // ======================================
 
     actualizarEstadisticasAdmin();
 
-    
+
     // ======================================
     // 6. MAPA DEL ADMINISTRADOR
     // ======================================
@@ -690,7 +1078,7 @@ if (tablaAdmin) {
 
         function mostrarMarcadoresAdmin(reportes) {
 
-            reportes.forEach(function(reporte) {
+            reportes.forEach(function (reporte) {
 
                 const latitud = Number(reporte.latitud);
                 const longitud = Number(reporte.longitud);
