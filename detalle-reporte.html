@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle de reporte | RECIPU</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Estilos propios -->
+    <link rel="stylesheet" href="css/styles.css">
+
+</head>
+
+<body class="pagina-ciudadano">
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+
+    <nav class="navbar navbar-expand-lg bg-white">
+        <div class="container">
+
+            <a class="navbar-brand logo-recipu" href="ciudadano.html">
+                <img
+                    src="img/Logo de Recipu_ Reportes Ciudadanos.png"
+                    alt="RECIPU - Reportes Ciudadanos"
+                    class="logo-imagen"
+                >
+            </a>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuDetalle"
+                aria-controls="menuDetalle"
+                aria-expanded="false"
+                aria-label="Abrir menú"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="menuDetalle">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="ciudadano.html">
+                            Mi panel
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="crear-reporte.html">
+                            Crear reporte
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="seguimiento.html">
+                            Mis reportes
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="comunidad.html">
+                            Comunidad
+                        </a>
+                    </li>
+
+                </ul>
+
+                <div class="botones-acceso ms-lg-3">
+
+                    <a href="login.html" class="btn btn-login">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Salir
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="container detalle-contenido">
+
+        <a href="comunidad.html"
+           class="reporte-volver"
+           id="volverDetalle">
+
+            <i class="bi bi-arrow-left"></i>
+            Volver a comunidad
+
+        </a>
+
+        <!-- AVISO DE DEMOSTRACIÓN -->
+
+        
+        <!-- REPORTE NO ENCONTRADO -->
+
+        <section id="detalleNoEncontrado"
+                 class="seguimiento-vacio"
+                 hidden>
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <h2>Reporte no encontrado</h2>
+
+            <p>El reporte solicitado no está disponible.</p>
+
+            <a href="comunidad.html" class="btn seguimiento-btn-nuevo">
+                Volver a comunidad
+            </a>
+
+        </section>
+
+        <!-- INFORMACIÓN DEL REPORTE -->
+
+        <div id="contenidoDetalle" hidden>
+
+            <section class="detalle-tarjeta">
+
+                <!-- ENCABEZADO -->
+
+                <div class="detalle-encabezado">
+
+                    <div>
+
+                        <span id="detalleCodigo"
+                              class="reporte-etiqueta">
+                        </span>
+
+                        <h1 id="detalleCategoria"></h1>
+
+                        <p id="detalleFecha"></p>
+
+                    </div>
+
+                    <span id="detalleEstado"
+                          class="comunidad-estado">
+                    </span>
+
+                </div>
+
+                <div class="row g-4">
+
+                    <!-- EVIDENCIA FOTOGRÁFICA -->
+
+                    <div class="col-lg-6">
+
+                        <h2>Evidencia fotográfica</h2>
+
+                        <div class="detalle-evidencia">
+
+                            <i class="bi bi-image"></i>
+
+                            <p>
+                                Fotografía pendiente de conexión
+                                con la base de datos.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- INFORMACIÓN GENERAL -->
+
+                    <div class="col-lg-6">
+
+                        <h2>Descripción del problema</h2>
+
+                        <p id="detalleDescripcion"></p>
+
+                        <h2>Ubicación</h2>
+
+                        <p class="detalle-direccion">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span id="detalleDireccion"></span>
+                        </p>
+
+                        <h2>Prioridad del reporte</h2>
+
+                        <span id="detallePrioridad"
+                              class="prioridad-recipu">
+                        </span>
+
+                        <div id="detalleZonaVotos"
+                             class="seguimiento-zona-votos">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- MAPA -->
+
+                <div class="detalle-mapa-seccion">
+
+                    <h2>Ubicación en el mapa</h2>
+
+                    <div id="mapaDetalle"
+                         aria-label="Mapa de ubicación del reporte">
+                    </div>
+
+                    <p class="reporte-ayuda">
+                        Ubicación del problema reportado por el ciudadano.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- COMENTARIOS COMUNITARIOS -->
+
+            <section class="detalle-tarjeta detalle-comentarios">
+
+                <div class="ciudadano-seccion-titulo">
+
+                    <h2>
+                        <i class="bi bi-chat-dots"></i>
+                        Comentarios de la comunidad
+                    </h2>
+
+                    <p>
+                        Compartí información útil sobre este problema.
+                        Mantené una participación respetuosa.
+                    </p>
+
+                </div>
+
+                <!-- FORMULARIO -->
+
+                <form id="formComentario">
+
+                    <label for="textoComentario" class="form-label">
+                        Escribí un comentario
+                    </label>
+
+                    <textarea
+                        id="textoComentario"
+                        class="form-control"
+                        rows="4"
+                        maxlength="500"
+                        placeholder="¿Tenés información sobre este reporte?"
+                        required
+                    ></textarea>
+
+                    <div class="detalle-comentario-acciones">
+
+                        <small id="contadorComentario">
+                            0 / 500 caracteres
+                        </small>
+
+                        <button
+                            type="submit"
+                            class="btn reporte-btn-enviar"
+                        >
+
+                            <i class="bi bi-send"></i>
+                            Publicar comentario
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <!-- MENSAJES -->
+
+                <div id="mensajeComentario"
+                     class="registro-mensaje"
+                     role="status">
+                </div>
+
+                <!-- COMENTARIOS PUBLICADOS -->
+
+                <div id="listaComentarios"
+                     class="detalle-lista-comentarios"
+                     aria-live="polite">
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+
+    <footer class="footer-recipu text-center">
+        <div class="container">
+            <p>© 2026 RECIPU - Reportes Ciudadanos</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- JavaScript propio -->
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
