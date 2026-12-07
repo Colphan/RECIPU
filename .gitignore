@@ -1,0 +1,19 @@
+# Dependencias de Node.js
+node_modules/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Fotografias cargadas por usuarios
+uploads/
+
+# Archivos temporales y registros
+*.log
+*.bak
+*.mwb.bak
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
