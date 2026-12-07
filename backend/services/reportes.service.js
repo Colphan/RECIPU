@@ -143,9 +143,173 @@ async function obtenerMisReportes(idUsuario) {
     return reportes;
 }
 
+
+// ======================================
+// OBTENER REPORTES DE LA COMUNIDAD
+// ======================================
+
+async function obtenerReportesComunidad() {
+
+    const [reportes] = await db.execute(
+        `SELECT
+            r.id_reporte,
+            r.id_categoria,
+            c.nombre AS categoria,
+            r.descripcion,
+            e.nombre AS estado,
+            c.nivel_urgencia AS urgencia,
+            ub.latitud,
+            ub.longitud,
+            ub.direccion,
+            r.fecha_creacion,
+            r.fecha_actualizacion,
+            COUNT(v.id_voto) AS votos,
+
+            CASE
+                WHEN (c.nivel_urgencia * 10) + COUNT(v.id_voto) >= 40
+                    THEN 'Alta'
+                WHEN (c.nivel_urgencia * 10) + COUNT(v.id_voto) >= 20
+                    THEN 'Media'
+                ELSE 'Baja'
+            END AS prioridad
+
+        FROM reportes r
+
+        INNER JOIN categorias c
+            ON r.id_categoria = c.id_categoria
+
+        INNER JOIN estados e
+            ON r.id_estado = e.id_estado
+
+        INNER JOIN ubicaciones ub
+            ON r.id_ubicacion = ub.id_ubicacion
+
+        LEFT JOIN votos v
+            ON r.id_reporte = v.id_reporte
+
+        GROUP BY
+            r.id_reporte,
+            r.id_categoria,
+            c.nombre,
+            r.descripcion,
+            e.nombre,
+            c.nivel_urgencia,
+            ub.latitud,
+            ub.longitud,
+            ub.direccion,
+            r.fecha_creacion,
+            r.fecha_actualizacion
+
+        ORDER BY r.fecha_creacion DESC,
+                 r.id_reporte DESC`
+    );
+
+    return reportes;
+}
+
+// Obtener detalle de un reporte
+async function obtenerDetalleReporte(idReporte) {
+
+    const [reportes] = await db.execute(
+        `SELECT
+            r.id_reporte,
+            r.id_categoria,
+            c.nombre AS categoria,
+            r.descripcion,
+            e.nombre AS estado,
+            c.nivel_urgencia AS urgencia,
+            ub.latitud,
+            ub.longitud,
+            ub.direccion,
+            r.fecha_creacion,
+            r.fecha_actualizacion,
+
+            (
+                SELECT COUNT(*)
+                FROM votos v
+                WHERE v.id_reporte = r.id_reporte
+            ) AS votos,
+
+            EXISTS (
+                SELECT 1
+                FROM fotografias f
+                WHERE f.id_reporte = r.id_reporte
+            ) AS tiene_fotografia
+
+        FROM reportes r
+
+        INNER JOIN categorias c
+            ON r.id_categoria = c.id_categoria
+
+        INNER JOIN estados e
+            ON r.id_estado = e.id_estado
+
+        INNER JOIN ubicaciones ub
+            ON r.id_ubicacion = ub.id_ubicacion
+
+        WHERE r.id_reporte = ?`,
+
+        [idReporte]
+    );
+
+    if (reportes.length === 0) {
+        return null;
+    }
+
+    const reporte = reportes[0];
+
+    const puntuacion =
+        (Number(reporte.urgencia) * 10) +
+        Number(reporte.votos);
+
+    if (puntuacion >= 40) {
+
+        reporte.prioridad = "Alta";
+
+    } else if (puntuacion >= 20) {
+
+        reporte.prioridad = "Media";
+
+    } else {
+
+        reporte.prioridad = "Baja";
+    }
+
+    return reporte;
+}
+
+// ======================================
+// OBTENER FOTOGRAFIA DE UN REPORTE
+// ======================================
+
+async function obtenerFotografiaReporte(idReporte) {
+
+    const [fotografias] = await db.execute(
+        `SELECT
+            id_fotografia,
+            id_reporte,
+            ruta_archivo
+        FROM fotografias
+        WHERE id_reporte = ?`,
+
+        [idReporte]
+    );
+
+    // Verificar si existe una fotografia registrada
+    if (fotografias.length === 0) {
+
+        return null;
+    }
+
+    return fotografias[0];
+}
+
 // Exportar funciones
 module.exports = {
     obtenerCategorias,
     crearReporte,
-    obtenerMisReportes
+    obtenerMisReportes,
+    obtenerReportesComunidad,
+    obtenerDetalleReporte,
+    obtenerFotografiaReporte
 };

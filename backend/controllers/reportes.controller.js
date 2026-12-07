@@ -1,6 +1,7 @@
 // Importar servicio de reportes
 const reportesService = require("../services/reportes.service");
 const fs = require("fs/promises");
+const path = require("path");
 
 // Consultar categorias
 async function obtenerCategorias(req, res) {
@@ -177,10 +178,154 @@ async function obtenerMisReportes(req, res) {
         });
     }
 }
+// Obtener reportes de la comunidad
+async function obtenerReportesComunidad(req, res) {
 
-// Exportar funciones
+    try {
+
+        const reportes =
+            await reportesService.obtenerReportesComunidad();
+
+        return res.status(200).json(reportes);
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        return res.status(500).json({
+            mensaje: "Error al obtener los reportes de la comunidad"
+        });
+    }
+}
+// Obtener detalle de un reporte
+async function obtenerDetalleReporte(req, res) {
+
+    try {
+
+        const idReporte = Number(req.params.id);
+
+        // Validar identificador
+        if (!Number.isSafeInteger(idReporte) || idReporte <= 0) {
+
+            return res.status(400).json({
+                mensaje: "Identificador de reporte invalido"
+            });
+        }
+
+        const reporte =
+            await reportesService.obtenerDetalleReporte(idReporte);
+
+        // Verificar si existe el reporte
+        if (!reporte) {
+
+            return res.status(404).json({
+                mensaje: "Reporte no encontrado"
+            });
+        }
+
+        return res.status(200).json(reporte);
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        return res.status(500).json({
+            mensaje: "Error al obtener el detalle del reporte"
+        });
+    }
+}
+
+// ======================================
+// OBTENER FOTOGRAFIA DEL REPORTE
+// ======================================
+
+async function obtenerFotografiaReporte(req, res) {
+
+    try {
+
+        const idReporte = Number(req.params.id);
+
+        // Validar identificador
+        if (!Number.isSafeInteger(idReporte) || idReporte <= 0) {
+
+            return res.status(400).json({
+                mensaje: "Identificador de reporte invalido"
+            });
+        }
+
+        // Consultar fotografia en MySQL
+        const fotografia =
+            await reportesService.obtenerFotografiaReporte(idReporte);
+
+        if (!fotografia) {
+
+            return res.status(404).json({
+                mensaje: "Fotografia no encontrada"
+            });
+        }
+
+        // Validar formato de la ruta almacenada
+        const formatoRuta =
+            /^uploads\/reportes\/[a-f0-9-]{36}\.(jpg|png|webp)$/i;
+
+        if (!formatoRuta.test(fotografia.ruta_archivo)) {
+
+            return res.status(404).json({
+                mensaje: "Fotografia no disponible"
+            });
+        }
+
+        // Obtener ruta absoluta del archivo
+        const rutaAbsoluta = path.resolve(
+            __dirname,
+            "../../",
+            fotografia.ruta_archivo
+        );
+
+        // Verificar que el archivo exista
+        try {
+
+            const archivo = await fs.lstat(rutaAbsoluta);
+
+            if (!archivo.isFile()) {
+
+                return res.status(404).json({
+                    mensaje: "Fotografia no disponible"
+                });
+            }
+
+        } catch (error) {
+
+            if (error.code === "ENOENT") {
+
+                return res.status(404).json({
+                    mensaje: "Archivo de fotografia no encontrado"
+                });
+            }
+
+            throw error;
+        }
+
+        // Enviar fotografia al navegador
+        res.setHeader("X-Content-Type-Options", "nosniff");
+
+        return res.sendFile(rutaAbsoluta);
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        return res.status(500).json({
+            mensaje: "Error al obtener la fotografia"
+        });
+    }
+}
+
 module.exports = {
     obtenerCategorias,
     crearReporte,
-    obtenerMisReportes
+    obtenerMisReportes,
+    obtenerReportesComunidad,
+    obtenerDetalleReporte,
+    obtenerFotografiaReporte
 };

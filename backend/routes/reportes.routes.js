@@ -7,15 +7,28 @@ const upload = require("../middlewares/upload.middleware");
 
 const router = express.Router();
 
+// ======================================
+// RUTAS GET
+// ======================================
+
 // Consultar categorias
 router.get("/categorias", reportesController.obtenerCategorias);
 
-// Consultar reportes del ciudadano
-router.get(
-    "/mios",
-    autenticarUsuario,
-    reportesController.obtenerMisReportes
-);
+// Obtener mis reportes
+router.get("/mios", autenticarUsuario, reportesController.obtenerMisReportes);
+
+// Consultar reportes de la comunidad
+router.get("/", reportesController.obtenerReportesComunidad);
+
+// Obtener fotografia de un reporte
+router.get("/:id/fotografia", reportesController.obtenerFotografiaReporte);
+
+// Consultar detalle de un reporte
+router.get("/:id", reportesController.obtenerDetalleReporte);
+
+// ======================================
+// RUTAS POST
+// ======================================
 
 // Crear un reporte
 router.post(
@@ -25,7 +38,10 @@ router.post(
     reportesController.crearReporte
 );
 
-// Gestionar errores de subida
+// ======================================
+// GESTION DE ERRORES
+// ======================================
+
 router.use((error, req, res, next) => {
 
     if (error instanceof multer.MulterError) {

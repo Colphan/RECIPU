@@ -692,10 +692,183 @@ function calcularPrioridad(reporte) {
 }
 
 // ======================================
+// PANEL CIUDADANO
+// ======================================
+
+const ciudadanoReportesRecientes =
+    document.getElementById("ciudadanoReportesRecientes");
+
+if (ciudadanoReportesRecientes) {
+
+    // ======================================
+    // 1. ELEMENTOS DEL PANEL
+    // ======================================
+
+    const recibidos =
+        document.getElementById("ciudadanoRecibidos");
+
+    const proceso =
+        document.getElementById("ciudadanoProceso");
+
+    const resueltos =
+        document.getElementById("ciudadanoResueltos");
+
+    // Conservar el contenido original del estado vacío
+    const contenidoVacio =
+        ciudadanoReportesRecientes.innerHTML;
+
+    // ======================================
+    // 2. CONSULTAR REPORTES DEL CIUDADANO
+    // ======================================
+
+    async function cargarPanelCiudadano() {
+
+        recibidos.textContent = "-";
+        proceso.textContent = "-";
+        resueltos.textContent = "-";
+
+        ciudadanoReportesRecientes.textContent =
+            "Cargando reportes...";
+
+        try {
+
+            const respuesta = await fetch("/api/reportes/mios");
+
+            if (!respuesta.ok) {
+                throw new Error("Error al obtener los reportes");
+            }
+
+            const reportes = await respuesta.json();
+
+            actualizarResumenCiudadano(reportes);
+            mostrarReportesRecientes(reportes);
+
+        } catch (error) {
+
+            ciudadanoReportesRecientes.textContent =
+                "No fue posible cargar tus reportes. Intentá recargar la página.";
+
+            console.error(error);
+        }
+    }
+
+    // ======================================
+    // 3. ACTUALIZAR ESTADÍSTICAS
+    // ======================================
+
+    function actualizarResumenCiudadano(reportes) {
+
+        recibidos.textContent = reportes.filter(
+            reporte => reporte.estado.toLowerCase() === "recibido"
+        ).length;
+
+        proceso.textContent = reportes.filter(
+            reporte => reporte.estado.toLowerCase() === "en proceso"
+        ).length;
+
+        resueltos.textContent = reportes.filter(
+            reporte => reporte.estado.toLowerCase() === "resuelto"
+        ).length;
+    }
+
+    // ======================================
+    // 4. MOSTRAR REPORTES RECIENTES
+    // ======================================
+
+    function mostrarReportesRecientes(reportes) {
+
+        // Si no existen reportes, mostrar el contenido original
+        if (reportes.length === 0) {
+
+            ciudadanoReportesRecientes.innerHTML =
+                contenidoVacio;
+
+            return;
+        }
+
+        // Limpiar el contenido anterior
+        ciudadanoReportesRecientes.innerHTML = "";
+
+        // Obtener los tres reportes más recientes
+        const recientes = reportes.slice(0, 3);
+
+        recientes.forEach(function (reporte) {
+
+            const tarjeta = document.createElement("article");
+
+            tarjeta.className =
+                "seguimiento-tarjeta-voto text-start mb-3";
+
+            // Categoría
+            const titulo = document.createElement("h3");
+            titulo.textContent = reporte.categoria;
+
+            // Número del reporte
+            const numero = document.createElement("p");
+
+            numero.textContent =
+                "Reporte #" + reporte.id_reporte;
+
+            // Descripción
+            const descripcion = document.createElement("p");
+
+            descripcion.textContent = reporte.descripcion;
+
+            // Estado
+            const estado = document.createElement("p");
+
+            estado.textContent = "Estado: " + reporte.estado;
+
+            // Fecha
+            const fecha = document.createElement("p");
+
+            fecha.textContent =
+                "Fecha: " +
+                new Date(reporte.fecha_creacion)
+                    .toLocaleDateString("es-CR");
+
+            // Prioridad
+            const prioridad = document.createElement("span");
+
+            prioridad.className =
+                "prioridad-recipu prioridad-" +
+                reporte.prioridad.toLowerCase();
+
+            prioridad.textContent =
+                "Prioridad " + reporte.prioridad;
+
+            // Agregar elementos a la tarjeta
+            tarjeta.appendChild(titulo);
+            tarjeta.appendChild(numero);
+            tarjeta.appendChild(descripcion);
+            tarjeta.appendChild(estado);
+            tarjeta.appendChild(fecha);
+            tarjeta.appendChild(prioridad);
+
+            ciudadanoReportesRecientes.appendChild(tarjeta);
+        });
+
+        // Botón para consultar todos los reportes
+        const boton = document.createElement("a");
+
+        boton.href = "seguimiento.html";
+        boton.className = "btn ciudadano-btn-secundario";
+        boton.textContent = "Ver todos mis reportes";
+
+        ciudadanoReportesRecientes.appendChild(boton);
+    }
+
+    // ======================================
+    // 5. INICIALIZAR PANEL
+    // ======================================
+
+    cargarPanelCiudadano();
+}
+
+// ======================================
 // SEGUIMIENTO DE REPORTES
 // ======================================
 
-// Buscar los elementos del seguimiento
 const listaReportes = document.getElementById("listaReportes");
 
 if (listaReportes) {
@@ -703,66 +876,84 @@ if (listaReportes) {
     const buscarReporte = document.getElementById("buscarReporte");
     const filtroEstado = document.getElementById("filtroEstado");
 
+    const totalRecibidos = document.getElementById("totalRecibidos");
+    const totalProceso = document.getElementById("totalProceso");
+    const totalResueltos = document.getElementById("totalResueltos");
 
-
-    // ======================================
-    // REPORTES DE PRUEBA
-    // ======================================
-
-    const reportes = [
-        {
-            id: 1,
-            categoria: "Alumbrado público",
-            descripcion: "Una lámpara de la calle no funciona durante la noche.",
-            estado: "recibido",
-            votos: 12,
-            urgencia: 2
-        },
-        {
-            id: 2,
-            categoria: "Fuga de agua",
-            descripcion: "Hay una fuga de agua importante en la vía pública.",
-            estado: "en proceso",
-            votos: 25,
-            urgencia: 3
-        },
-        {
-            id: 3,
-            categoria: "Acumulación de basura",
-            descripcion: "Hay basura acumulada cerca de una parada de autobús.",
-            estado: "resuelto",
-            votos: 4,
-            urgencia: 1
-        }
-    ];
+    let reportes = [];
 
     // ======================================
-    // RECUPERAR VOTOS GUARDADOS
+    // 1. OBTENER REPORTES DESDE MYSQL
     // ======================================
 
-    reportes.forEach(function (reporte) {
+    async function cargarMisReportes() {
 
-        const votosGuardados = localStorage.getItem(
-            "recipu_total_votos_" + reporte.id
-        );
+        buscarReporte.disabled = true;
+        filtroEstado.disabled = true;
 
-        // Si existen votos guardados, recuperarlos
-        if (votosGuardados !== null) {
+        listaReportes.textContent = "Cargando reportes...";
 
-            const total = Number(votosGuardados);
+        try {
 
-            if (Number.isFinite(total) && total >= 0) {
-                reporte.votos = total;
+            const respuesta = await fetch("/api/reportes/mios");
+
+            if (!respuesta.ok) {
+                throw new Error("No fue posible obtener los reportes.");
             }
+
+            const datos = await respuesta.json();
+
+            reportes = datos.map(function (reporte) {
+
+                return {
+                    ...reporte,
+                    id: reporte.id_reporte,
+                    estado: reporte.estado.toLowerCase(),
+                    votos: Number(reporte.votos)
+                };
+
+            });
+
+            actualizarEstadisticas();
+            mostrarReportes();
+
+            buscarReporte.disabled = false;
+            filtroEstado.disabled = false;
+
+        } catch (error) {
+
+            listaReportes.innerHTML = `
+                <div class="seguimiento-vacio">
+                    <h3>Error al cargar los reportes</h3>
+                    <p>Intentá recargar la página.</p>
+                </div>
+            `;
+
+            console.error(error);
         }
-
-    });
-
-
-
+    }
 
     // ======================================
-    // MOSTRAR REPORTES Y VOTACIONES
+    // 2. ACTUALIZAR ESTADÍSTICAS
+    // ======================================
+
+    function actualizarEstadisticas() {
+
+        totalRecibidos.textContent = reportes.filter(
+            reporte => reporte.estado === "recibido"
+        ).length;
+
+        totalProceso.textContent = reportes.filter(
+            reporte => reporte.estado === "en proceso"
+        ).length;
+
+        totalResueltos.textContent = reportes.filter(
+            reporte => reporte.estado === "resuelto"
+        ).length;
+    }
+
+    // ======================================
+    // 3. FILTRAR Y MOSTRAR REPORTES
     // ======================================
 
     function mostrarReportes() {
@@ -770,7 +961,6 @@ if (listaReportes) {
         const busqueda = buscarReporte.value.trim().toLowerCase();
         const estado = filtroEstado.value;
 
-        // Filtrar por categoría, descripción y estado
         const reportesFiltrados = reportes.filter(function (reporte) {
 
             const coincideBusqueda =
@@ -784,10 +974,22 @@ if (listaReportes) {
             return coincideBusqueda && coincideEstado;
         });
 
-        // Limpiar la lista antes de mostrar resultados
         listaReportes.innerHTML = "";
 
-        // Mostrar mensaje si no hay coincidencias
+        // Si el ciudadano no tiene reportes
+        if (reportes.length === 0) {
+
+            listaReportes.innerHTML = `
+                <div class="seguimiento-vacio">
+                    <h3>Todavía no tenés reportes</h3>
+                    <p>Creá tu primer reporte para mejorar tu comunidad.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        // Si no hay coincidencias con los filtros
         if (reportesFiltrados.length === 0) {
 
             listaReportes.innerHTML = `
@@ -800,95 +1002,76 @@ if (listaReportes) {
             return;
         }
 
-        // Crear una tarjeta por cada reporte
+        // ======================================
+        // 4. CREAR TARJETAS DE REPORTES
+        // ======================================
+
         reportesFiltrados.forEach(function (reporte) {
 
             const tarjeta = document.createElement("article");
             tarjeta.className = "seguimiento-tarjeta-voto";
 
+            // Categoría
             const titulo = document.createElement("h3");
             titulo.textContent = reporte.categoria;
 
+            // Descripción
             const descripcion = document.createElement("p");
             descripcion.textContent = reporte.descripcion;
 
+            // Número de reporte
+            const numeroReporte = document.createElement("p");
+            numeroReporte.textContent = "Reporte #" + reporte.id;
+
+            // Estado
             const estadoReporte = document.createElement("p");
-            estadoReporte.textContent = "Estado: " + reporte.estado;
 
+            estadoReporte.textContent =
+                "Estado: " +
+                reporte.estado.charAt(0).toUpperCase() +
+                reporte.estado.slice(1);
 
-            // ======================================
-            // MOSTRAR PRIORIDAD
-            // ======================================
+            // Dirección
+            const direccion = document.createElement("p");
 
+            direccion.textContent =
+                "Ubicación: " +
+                (reporte.direccion || "Sin dirección registrada");
+
+            // Fecha de creación
+            const fecha = document.createElement("p");
+
+            fecha.textContent =
+                "Fecha: " +
+                new Date(reporte.fecha_creacion).toLocaleDateString("es-CR");
+
+            // Prioridad obtenida desde MySQL
             const prioridad = document.createElement("span");
 
-            function actualizarPrioridad() {
+            prioridad.className =
+                "prioridad-recipu prioridad-" +
+                reporte.prioridad.toLowerCase();
 
-                const nivel = calcularPrioridad(reporte);
+            prioridad.textContent =
+                "Prioridad " + reporte.prioridad;
 
-                prioridad.className = "prioridad-recipu prioridad-" + nivel;
-
-                prioridad.textContent =
-                    "Prioridad " + nivel.charAt(0).toUpperCase() + nivel.slice(1);
-            }
-
-            actualizarPrioridad();
-
-
+            // Votos reales
             const votos = document.createElement("span");
+
             votos.textContent = reporte.votos + " votos";
-
-            const botonVotar = document.createElement("button");
-            botonVotar.type = "button";
-            botonVotar.className = "btn-votar-recipu";
-
-            const yaVoto = localStorage.getItem(
-                "recipu_voto_" + reporte.id
-            ) === "true";
-
-            botonVotar.textContent = yaVoto
-                ? "Apoyado"
-                : "Apoyar reporte";
-
-            botonVotar.disabled = yaVoto;
-
-            // Registrar un voto de demostración
-            botonVotar.addEventListener("click", function () {
-
-                if (localStorage.getItem(
-                    "recipu_voto_" + reporte.id
-                ) === "true") {
-                    return;
-                }
-
-                reporte.votos++;
-                actualizarPrioridad();
-
-                // Guardar el contador actualizado
-                localStorage.setItem(
-                    "recipu_total_votos_" + reporte.id,
-                    reporte.votos
-                );
-
-                localStorage.setItem(
-                    "recipu_voto_" + reporte.id,
-                    "true"
-                );
-
-                votos.textContent = reporte.votos + " votos";
-                botonVotar.textContent = "Apoyado";
-                botonVotar.disabled = true;
-            });
 
             const zonaVotos = document.createElement("div");
             zonaVotos.className = "seguimiento-zona-votos";
 
             zonaVotos.appendChild(votos);
-            zonaVotos.appendChild(botonVotar);
 
+            // Agregar elementos a la tarjeta
             tarjeta.appendChild(titulo);
+            tarjeta.appendChild(numeroReporte);
             tarjeta.appendChild(descripcion);
             tarjeta.appendChild(estadoReporte);
+            tarjeta.appendChild(direccion);
+            tarjeta.appendChild(fecha);
             tarjeta.appendChild(prioridad);
             tarjeta.appendChild(zonaVotos);
 
@@ -896,18 +1079,16 @@ if (listaReportes) {
         });
     }
 
-    // Mostrar reportes al cargar la página
-    mostrarReportes();
-
-
     // ======================================
-    // EVENTOS DEL BUSCADOR Y FILTROS
+    // 5. EVENTOS DEL BUSCADOR Y FILTROS
     // ======================================
 
     buscarReporte.addEventListener("input", mostrarReportes);
 
     filtroEstado.addEventListener("change", mostrarReportes);
 
+    // Cargar reportes al ingresar a la página
+    cargarMisReportes();
 }
 
 
@@ -1321,8 +1502,6 @@ const listaComunidad = document.getElementById("listaComunidad");
 
 if (listaComunidad) {
 
-    // Elementos de la pantalla
-
     const buscarComunidad =
         document.getElementById("buscarComunidad");
 
@@ -1332,88 +1511,250 @@ if (listaComunidad) {
     const totalComunidad =
         document.getElementById("totalComunidad");
 
+    let reportesComunidad = [];
 
     // ======================================
-    // MOSTRAR ESTADO INICIAL
+    // 1. CONSULTAR REPORTES
+    // ======================================
+
+    async function cargarReportesComunidad() {
+
+        buscarComunidad.disabled = true;
+        filtroComunidad.disabled = true;
+
+        totalComunidad.textContent = "Cargando reportes...";
+
+        try {
+
+            const respuesta = await fetch("/api/reportes");
+
+            if (!respuesta.ok) {
+                throw new Error("Error al consultar los reportes");
+            }
+
+            reportesComunidad = await respuesta.json();
+
+            mostrarComunidad();
+
+            buscarComunidad.disabled = false;
+            filtroComunidad.disabled = false;
+
+        } catch (error) {
+
+            totalComunidad.textContent =
+                "No fue posible cargar los reportes.";
+
+            console.error(error);
+        }
+    }
+
+    // ======================================
+    // 2. BUSCAR Y FILTRAR REPORTES
     // ======================================
 
     function mostrarComunidad() {
 
-        totalComunidad.textContent = "0 reportes encontrados";
-
-        listaComunidad.innerHTML = `
-            <div class="col-12">
-
-                <div class="seguimiento-vacio">
-
-                    <div class="seguimiento-vacio-icono">
-                        <i class="bi bi-people"></i>
-                    </div>
-
-                    <h3>Todavía no hay reportes comunitarios</h3>
-
-                    <p>
-                        Los reportes de los ciudadanos aparecerán
-                        aquí cuando estén disponibles.
-                    </p>
-
-                    <a href="crear-reporte.html"
-                       class="btn seguimiento-btn-nuevo">
-
-                        <i class="bi bi-plus-circle"></i>
-                        Crear reporte
-
-                    </a>
-
-                </div>
-
-            </div>
-        `;
-
-    }
-
-
-    // ======================================
-    // CONSULTAR REPORTES
-    // ======================================
-
-    function consultarReportesComunidad() {
-
         const busqueda =
-            buscarComunidad.value.trim();
+            buscarComunidad.value.trim().toLowerCase();
 
-        const estado =
-            filtroComunidad.value;
+        const estado = filtroComunidad.value;
 
-        // Estos parámetros se enviarán al backend
-        // cuando conectemos Node.js y MySQL.
+        const reportesFiltrados = reportesComunidad.filter(
+            function (reporte) {
 
-        console.log("Búsqueda:", busqueda);
-        console.log("Estado:", estado);
+                const coincideBusqueda =
+                    reporte.categoria.toLowerCase().includes(busqueda) ||
+                    reporte.descripcion.toLowerCase().includes(busqueda) ||
+                    (reporte.direccion || "").toLowerCase().includes(busqueda);
 
+                const coincideEstado =
+                    estado === "todos" ||
+                    reporte.estado.toLowerCase() === estado;
+
+                return coincideBusqueda && coincideEstado;
+            }
+        );
+
+        totalComunidad.textContent =
+            reportesFiltrados.length + " reportes encontrados";
+
+        listaComunidad.innerHTML = "";
+
+        // ======================================
+        // 3. ESTADO VACIO
+        // ======================================
+
+        if (reportesFiltrados.length === 0) {
+
+            listaComunidad.innerHTML = `
+                <div class="col-12">
+                    <div class="seguimiento-vacio">
+
+                        <i class="bi bi-clipboard2"></i>
+
+                        <h3>No encontramos reportes</h3>
+
+                        <p>
+                            Probá con otra búsqueda o cambiá el filtro.
+                        </p>
+
+                    </div>
+                </div>
+            `;
+
+            return;
+        }
+
+        // ======================================
+        // 4. GENERAR TARJETAS
+        // ======================================
+
+        reportesFiltrados.forEach(function (reporte) {
+
+            const columna = document.createElement("div");
+
+            columna.className = "col-md-6 col-lg-4";
+
+            const tarjeta = document.createElement("article");
+
+            tarjeta.className =
+                "seguimiento-tarjeta-voto h-100 d-flex flex-column";
+
+            // Categoria
+            const titulo = document.createElement("h3");
+
+            titulo.textContent = reporte.categoria;
+
+            // Numero del reporte
+            const numero = document.createElement("p");
+
+            numero.textContent =
+                "Reporte #" + reporte.id_reporte;
+
+            // Descripcion
+            const descripcion = document.createElement("p");
+
+            descripcion.textContent =
+                reporte.descripcion.length > 150
+                    ? reporte.descripcion.slice(0, 150) + "..."
+                    : reporte.descripcion;
+
+            // Ubicacion
+            const ubicacion = document.createElement("p");
+
+            ubicacion.textContent =
+                "Ubicación: " +
+                (reporte.direccion || "Sin dirección registrada");
+
+            // Fecha
+            const fecha = document.createElement("p");
+
+            fecha.textContent =
+                "Fecha: " +
+                new Date(reporte.fecha_creacion)
+                    .toLocaleDateString("es-CR");
+
+            // Estado
+            const estadoReporte = document.createElement("p");
+
+            estadoReporte.textContent =
+                "Estado: " + reporte.estado;
+
+            // Prioridad
+            const prioridad = document.createElement("span");
+
+            prioridad.className =
+                "prioridad-recipu align-self-start prioridad-" +
+                reporte.prioridad.toLowerCase();
+
+            prioridad.textContent =
+                "Prioridad " + reporte.prioridad;
+
+            // ======================================
+            // 5. ZONA DE VOTACIONES
+            // ======================================
+
+            const zonaVotos = document.createElement("div");
+
+            zonaVotos.className =
+                "seguimiento-zona-votos mt-3";
+
+            const botonVotar = document.createElement("button");
+
+            botonVotar.type = "button";
+
+            botonVotar.className =
+                "btn ciudadano-btn-secundario";
+
+            botonVotar.innerHTML =
+                '<i class="bi bi-hand-thumbs-up"></i> Apoyar';
+
+            botonVotar.dataset.idReporte = reporte.id_reporte;
+
+            // Pendiente de conectar con el backend
+            botonVotar.disabled = true;
+
+            const cantidadVotos = document.createElement("span");
+
+            cantidadVotos.textContent =
+                Number(reporte.votos) + " votos";
+
+            zonaVotos.appendChild(botonVotar);
+            zonaVotos.appendChild(cantidadVotos);
+
+            // ======================================
+            // 6. BOTON VER DETALLE
+            // ======================================
+
+            const botonDetalle = document.createElement("a");
+
+            botonDetalle.href =
+                "detalle-reporte.html?id=" + reporte.id_reporte;
+
+            botonDetalle.className =
+                "btn ciudadano-btn-principal mt-auto";
+
+            botonDetalle.textContent = "Ver detalle";
+
+            // ======================================
+            // 7. CONSTRUIR TARJETA
+            // ======================================
+
+            tarjeta.appendChild(titulo);
+            tarjeta.appendChild(numero);
+            tarjeta.appendChild(descripcion);
+            tarjeta.appendChild(ubicacion);
+            tarjeta.appendChild(fecha);
+            tarjeta.appendChild(estadoReporte);
+            tarjeta.appendChild(prioridad);
+            tarjeta.appendChild(zonaVotos);
+            tarjeta.appendChild(botonDetalle);
+
+            columna.appendChild(tarjeta);
+
+            listaComunidad.appendChild(columna);
+        });
     }
 
-
     // ======================================
-    // EVENTOS
+    // 8. EVENTOS
     // ======================================
 
     buscarComunidad.addEventListener(
-        "input",
-        consultarReportesComunidad
+        "input", mostrarComunidad
     );
 
     filtroComunidad.addEventListener(
-        "change",
-        consultarReportesComunidad
+        "change", mostrarComunidad
     );
 
+    // ======================================
+    // 9. INICIALIZAR COMUNIDAD
+    // ======================================
 
-    // Inicializar pantalla
-
-    mostrarComunidad();
-
+    cargarReportesComunidad();
 }
+
 
 // ======================================
 // DETALLE DEL REPORTE - RECIPU
@@ -1437,6 +1778,8 @@ if (contenidoDetalle) {
     const detalleNoEncontrado =
         document.getElementById("detalleNoEncontrado");
 
+    let mapaDetalle = null;
+
 
     // ======================================
     // 2. NAVEGACIÓN
@@ -1452,6 +1795,12 @@ if (contenidoDetalle) {
         volverDetalle.innerHTML =
             '<i class="bi bi-arrow-left"></i> Volver a mis reportes';
 
+        const enlaceError =
+            detalleNoEncontrado.querySelector("a");
+
+        enlaceError.href = "seguimiento.html";
+        enlaceError.textContent = "Volver a mis reportes";
+
     }
 
 
@@ -1462,23 +1811,23 @@ if (contenidoDetalle) {
     function mostrarDetalleReporte(reporte) {
 
         detalleNoEncontrado.hidden = true;
-
         contenidoDetalle.hidden = false;
 
         document.getElementById("detalleCodigo").textContent =
-            "Reporte #" + reporte.id;
+            "Reporte #" + reporte.id_reporte;
 
         document.getElementById("detalleCategoria").textContent =
             reporte.categoria;
 
         document.getElementById("detalleFecha").textContent =
-            "Fecha de registro: " + reporte.fecha;
+            "Fecha de registro: " +
+            new Date(reporte.fecha_creacion).toLocaleDateString("es-CR");
 
         document.getElementById("detalleDescripcion").textContent =
             reporte.descripcion;
 
         document.getElementById("detalleDireccion").textContent =
-            reporte.direccion;
+            reporte.direccion || "Sin dirección registrada";
 
 
         // Mostrar estado
@@ -1486,19 +1835,22 @@ if (contenidoDetalle) {
         const estado =
             document.getElementById("detalleEstado");
 
+        const estadoActual =
+            reporte.estado.toLowerCase();
+
         estado.textContent = reporte.estado;
 
         estado.className = "comunidad-estado";
 
-        if (reporte.estado === "recibido") {
+        if (estadoActual === "recibido") {
 
             estado.classList.add("comunidad-estado-recibido");
 
-        } else if (reporte.estado === "en proceso") {
+        } else if (estadoActual === "en proceso") {
 
             estado.classList.add("comunidad-estado-proceso");
 
-        } else if (reporte.estado === "resuelto") {
+        } else if (estadoActual === "resuelto") {
 
             estado.classList.add("comunidad-estado-resuelto");
 
@@ -1507,12 +1859,13 @@ if (contenidoDetalle) {
 
         // Mostrar prioridad
 
-        const nivel = calcularPrioridad(reporte);
-
         const prioridad =
             document.getElementById("detallePrioridad");
 
-        prioridad.textContent = "Prioridad " + nivel;
+        const nivel = reporte.prioridad.toLowerCase();
+
+        prioridad.textContent =
+            "Prioridad " + reporte.prioridad;
 
         prioridad.className =
             "prioridad-recipu prioridad-" + nivel;
@@ -1523,7 +1876,13 @@ if (contenidoDetalle) {
         const zonaVotos =
             document.getElementById("detalleZonaVotos");
 
-        zonaVotos.textContent = reporte.votos + " votos";
+        zonaVotos.textContent =
+            Number(reporte.votos) + " votos";
+
+
+        // Mostrar fotografía
+
+        mostrarFotografia(reporte);
 
 
         // Mostrar mapa
@@ -1538,10 +1897,72 @@ if (contenidoDetalle) {
 
 
     // ======================================
-    // 4. MAPA DEL REPORTE
+    // 4. MOSTRAR FOTOGRAFÍA
     // ======================================
 
-    let mapaDetalle = null;
+    function mostrarFotografia(reporte) {
+
+        const fotografia =
+            document.getElementById("detalleFotografia");
+
+        const sinFotografia =
+            document.getElementById("detalleSinFotografia");
+
+        const mensajeFotografia =
+            document.getElementById("mensajeFotografia");
+
+        fotografia.hidden = true;
+        sinFotografia.hidden = false;
+
+        if (Number(reporte.tiene_fotografia) !== 1) {
+
+            mensajeFotografia.textContent =
+                "No hay una fotografía disponible.";
+
+            return;
+
+        }
+
+        mensajeFotografia.textContent =
+            "Cargando fotografía...";
+
+
+        // Cuando la fotografía carga correctamente
+
+        fotografia.onload = function () {
+
+            fotografia.hidden = false;
+            sinFotografia.hidden = true;
+
+        };
+
+
+        // Cuando no se puede recuperar la fotografía
+
+        fotografia.onerror = function () {
+
+            fotografia.hidden = true;
+            sinFotografia.hidden = false;
+
+            mensajeFotografia.textContent =
+                "No fue posible recuperar la fotografía.";
+
+        };
+
+
+        // Consultar fotografía mediante la API
+
+        fotografia.src =
+            "/api/reportes/" +
+            reporte.id_reporte +
+            "/fotografia";
+
+    }
+
+
+    // ======================================
+    // 5. MAPA DEL REPORTE
+    // ======================================
 
     function mostrarMapaDetalle(latitud, longitud, direccion) {
 
@@ -1575,7 +1996,8 @@ if (contenidoDetalle) {
 
         }
 
-        // Eliminar mapa anterior si existe
+
+        // Eliminar mapa anterior
 
         if (mapaDetalle) {
 
@@ -1584,6 +2006,7 @@ if (contenidoDetalle) {
         }
 
         contenedor.textContent = "";
+
 
         // Crear mapa
 
@@ -1610,19 +2033,26 @@ if (contenidoDetalle) {
         ]).addTo(mapaDetalle);
 
 
-        // Mostrar dirección al seleccionar el marcador
+        // Mostrar dirección
 
         const textoMapa = document.createElement("span");
 
-        textoMapa.textContent = direccion;
+        textoMapa.textContent =
+            direccion || "Ubicación del reporte";
 
         marcador.bindPopup(textoMapa);
+
+        requestAnimationFrame(function () {
+
+            mapaDetalle.invalidateSize();
+
+        });
 
     }
 
 
     // ======================================
-    // 5. COMENTARIOS
+    // 6. COMENTARIOS
     // ======================================
 
     const formComentario =
@@ -1668,44 +2098,103 @@ if (contenidoDetalle) {
 
         }
 
-        // El comentario se enviará al backend posteriormente.
-
         mensajeComentario.className =
-            "registro-mensaje exito";
+            "registro-mensaje";
 
         mensajeComentario.textContent =
-            "Comentario válido. El envío se habilitará al conectar la base de datos.";
+            "La publicación de comentarios todavía no está habilitada.";
 
     });
 
 
     // ======================================
-    // 6. CONSULTAR REPORTE
+    // 7. MOSTRAR MENSAJES DEL REPORTE
     // ======================================
 
-    if (!Number.isInteger(idReporte) || idReporte <= 0) {
-
-        contenidoDetalle.hidden = true;
-
-        detalleNoEncontrado.hidden = false;
-
-    } else {
-
-        // Aquí realizaremos la consulta al backend
-        // utilizando el identificador del reporte.
-
-        console.log("Reporte solicitado:", idReporte);
+    function mostrarErrorDetalle(titulo, mensaje) {
 
         contenidoDetalle.hidden = true;
 
         detalleNoEncontrado.hidden = false;
 
         detalleNoEncontrado.querySelector("h2").textContent =
-            "Detalle del reporte no disponible";
+            titulo;
 
         detalleNoEncontrado.querySelector("p").textContent =
-            "La consulta de reportes se habilitará al conectar la base de datos.";
+            mensaje;
 
     }
+
+
+    // ======================================
+    // 8. CONSULTAR REPORTE EN EL BACKEND
+    // ======================================
+
+    async function cargarDetalleReporte() {
+
+        if (!Number.isSafeInteger(idReporte) || idReporte <= 0) {
+
+            mostrarErrorDetalle(
+                "Reporte no encontrado",
+                "El identificador del reporte no es válido."
+            );
+
+            return;
+
+        }
+
+        mostrarErrorDetalle(
+            "Cargando reporte...",
+            "Consultando la información del reporte."
+        );
+
+        try {
+
+            const respuesta = await fetch(
+                "/api/reportes/" + idReporte
+            );
+
+            if (respuesta.status === 404) {
+
+                mostrarErrorDetalle(
+                    "Reporte no encontrado",
+                    "El reporte solicitado no está disponible."
+                );
+
+                return;
+
+            }
+
+            if (!respuesta.ok) {
+
+                throw new Error(
+                    "No fue posible obtener el reporte."
+                );
+
+            }
+
+            const reporte = await respuesta.json();
+
+            mostrarDetalleReporte(reporte);
+
+        } catch (error) {
+
+            console.error(error);
+
+            mostrarErrorDetalle(
+                "Error al cargar el reporte",
+                "Intentá recargar la página."
+            );
+
+        }
+
+    }
+
+
+    // ======================================
+    // 9. INICIAR PANTALLA
+    // ======================================
+
+    cargarDetalleReporte();
 
 }
