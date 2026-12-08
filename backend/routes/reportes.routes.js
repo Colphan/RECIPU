@@ -7,9 +7,8 @@ const upload = require("../middlewares/upload.middleware");
 
 const router = express.Router();
 
-// ======================================
+
 // RUTAS GET
-// ======================================
 
 // Consultar categorias
 router.get("/categorias", reportesController.obtenerCategorias);
@@ -51,10 +50,8 @@ router.patch(
 // Consultar detalle
 router.get("/:id", reportesController.obtenerDetalleReporte);
 
-// ======================================
-// RUTAS POST
-// ======================================
 
+// RUTAS POST
 // Crear reporte
 router.post(
     "/",
@@ -70,10 +67,8 @@ router.post(
     reportesController.registrarVoto
 );
 
-// ======================================
-// RUTAS DELETE
-// ======================================
 
+// RUTAS DELETE
 // Retirar voto
 router.delete(
     "/:id/voto",
@@ -81,10 +76,8 @@ router.delete(
     reportesController.retirarVoto
 );
 
-// ======================================
-// GESTION DE ERRORES
-// ======================================
 
+// GESTION DE ERRORES
 router.use((error, req, res, next) => {
 
     if (error instanceof multer.MulterError) {

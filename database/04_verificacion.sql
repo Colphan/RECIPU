@@ -5,4 +5,5 @@ CREATE TABLE IF NOT EXISTS tokens_auth (
  token_hash CHAR(64) NOT NULL UNIQUE, expira DATETIME NOT NULL,
  PRIMARY KEY(id_usuario,tipo), FOREIGN KEY(id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 ) ENGINE=InnoDB;
-tokens_auth
+
+--tokens_auth

@@ -278,10 +278,8 @@ async function obtenerDetalleReporte(idReporte) {
     return reporte;
 }
 
-// ======================================
-// OBTENER FOTOGRAFIA DE UN REPORTE
-// ======================================
 
+// OBTENER FOTOGRAFIA DE UN REPORTE
 async function obtenerFotografiaReporte(idReporte) {
 
     const [fotografias] = await db.execute(
@@ -305,10 +303,7 @@ async function obtenerFotografiaReporte(idReporte) {
 }
 
 
-// ======================================
 // SISTEMA DE VOTACIONES
-// ======================================
-
 // Consultar votos del ciudadano
 
 async function obtenerMisVotos(idUsuario) {
@@ -326,7 +321,6 @@ async function obtenerMisVotos(idUsuario) {
 
 
 // Registrar o retirar un voto
-
 async function gestionarVoto(idReporte, idUsuario, apoyar) {
 
     const conexion = await db.getConnection();

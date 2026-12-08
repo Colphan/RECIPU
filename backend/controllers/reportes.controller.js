@@ -235,9 +235,7 @@ async function obtenerDetalleReporte(req, res) {
     }
 }
 
-// ======================================
 // OBTENER FOTOGRAFIA DEL REPORTE
-// ======================================
 
 async function obtenerFotografiaReporte(req, res) {
 
@@ -322,10 +320,7 @@ async function obtenerFotografiaReporte(req, res) {
 }
 
 
-// ======================================
 // SISTEMA DE VOTACIONES
-// ======================================
-
 // Consultar mis votos
 
 async function obtenerMisVotos(req, res) {
