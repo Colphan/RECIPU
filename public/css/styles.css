@@ -19,13 +19,12 @@ html {
     scroll-behavior: smooth;
 }
 
-/* menu de navegacion */
+/* Menú de navegación */
 
 .navbar {
     padding: 20px 0;
     border-bottom: 1px solid #F0F0F5;
 }
-
 
 /* Logotipo principal de RECIPU */
 
@@ -51,7 +50,6 @@ html {
 .logo-recipu:hover .logo-imagen {
     transform: scale(1.03);
 }
-
 
 .navbar-nav {
     gap: 12px;
@@ -89,7 +87,6 @@ html {
     color: white;
 }
 
-
 /* Enlaces del menú */
 
 .navbar .nav-link {
@@ -123,11 +120,7 @@ html {
     color: #4F46E5;
 }
 
-
-/* SECCIÓN PRINCIPAL(HERO) */
-
-
-/* SECCIÓN PRINCIPAL - HERO */
+/* Sección principal - hero */
 
 .hero {
     position: relative;
@@ -147,7 +140,6 @@ html {
             #F4F5FF 55%,
             #E8EDFF 100%);
 }
-
 
 .etiqueta {
     display: inline-block;
@@ -188,7 +180,7 @@ html {
     margin-bottom: 30px;
 }
 
-/* btones principales */
+/* Botones principales */
 
 .btn-principal {
     background-color: var(--indigo);
@@ -239,7 +231,7 @@ html {
     margin: 0 auto;
 }
 
-/* CÍRCULO DECORATIVO DETRÁS DEL TELÉFONO */
+/* Círculo decorativo detrás del teléfono */
 
 .contenedor-telefono::before {
     content: "";
@@ -256,8 +248,7 @@ html {
     z-index: 0;
 }
 
-
-/* IMAGEN DEL TELÉFONO RECIPU */
+/* Imagen del teléfono RECIPU */
 
 .telefono {
     position: relative;
@@ -271,8 +262,7 @@ html {
     filter: drop-shadow(0 15px 25px rgba(35, 40, 90, 0.10));
 }
 
-
-/* section de beneficios */
+/* Beneficios */
 
 .beneficios {
     padding: 40px 0 70px;
@@ -368,8 +358,7 @@ html {
     margin-bottom: 0;
 }
 
-
-/* Pie de pagian */
+/* Pie de página */
 
 .footer-recipu {
     padding: 35px 0;
@@ -453,7 +442,6 @@ html {
     }
 }
 
-
 /* beneficios pantallas pequeñas */
 
 @media (max-width: 767px) {
@@ -484,10 +472,7 @@ html {
     }
 }
 
-
-
-/* ==========================================
-   PANTALLA DE INICIO DE SESIÓN */
+/* Pantalla de inicio de sesión */
 
 /* Fondo general */
 
@@ -516,8 +501,7 @@ html {
     box-shadow: 0 20px 60px rgba(40, 45, 90, 0.12);
 }
 
-/* ==========================================
-   COLUMNA IZQUIERDA*/
+/* Columna izquierda*/
 
 .login-bienvenida {
     position: relative;
@@ -653,8 +637,7 @@ html {
     pointer-events: none;
 }
 
-/* ==========================================
-   COLUMNA DERECHA*/
+/* Columna derecha*/
 
 .login-formulario {
     padding: 55px 60px;
@@ -863,9 +846,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   PANTALLA DE REGISTRO */
+/* Pantalla de registro */
 
 /* Mensajes de validación */
 
@@ -909,10 +890,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   PANEL CIUDADANO 
-========================================== */
+/* Panel ciudadano */
 
 /* Fondo general */
 
@@ -927,9 +905,7 @@ html {
     padding-bottom: 70px;
 }
 
-/* ==========================================
-   SECCIÓN DE BIENVENIDA
-========================================== */
+/* Sección de bienvenida */
 
 .ciudadano-bienvenida {
     position: relative;
@@ -1037,9 +1013,7 @@ html {
     color: rgba(255, 255, 255, 0.10);
 }
 
-/* ==========================================
-   RESUMEN DE REPORTES
-========================================== */
+/* Resumen de reportes */
 
 .ciudadano-resumen {
     margin-top: 50px;
@@ -1116,9 +1090,7 @@ html {
     font-size: 15px;
 }
 
-/* ==========================================
-   REPORTES RECIENTES
-========================================== */
+/* Reportes recientes */
 
 .ciudadano-recientes {
     margin-top: 50px;
@@ -1229,10 +1201,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   CREAR REPORTE
-========================================== */
+/* Crear reporte */
 
 .reporte-contenido {
     max-width: 1000px;
@@ -1548,10 +1517,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   BOTÓN DE UBICACIÓN ACTUAL
-========================================== */
+/* Botón de ubicación actual */
 
 .reporte-ubicacion-acciones {
     display: flex;
@@ -1594,10 +1560,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   SEGUIMIENTO DE REPORTES - RECIPU
-========================================== */
+/* Seguimiento de reportes - RECIPU */
 
 /* Contenido principal */
 
@@ -1650,9 +1613,7 @@ html {
     margin-right: 7px;
 }
 
-/* ==========================================
-   TARJETAS DE ESTADÍSTICAS
-========================================== */
+/* Tarjetas de estadísticas */
 
 .seguimiento-resumen {
     margin-bottom: 45px;
@@ -1712,9 +1673,7 @@ html {
     margin-bottom: 0;
 }
 
-/* ==========================================
-   HISTORIAL DE REPORTES
-========================================== */
+/* Historial de reportes */
 
 .seguimiento-historial {
     background-color: white;
@@ -1788,9 +1747,7 @@ html {
     font-size: 14px;
 }
 
-/* ==========================================
-   ESTADO SIN REPORTES
-========================================== */
+/* Estado sin reportes */
 
 .seguimiento-vacio {
     text-align: center;
@@ -1846,9 +1803,7 @@ html {
     margin-right: 6px;
 }
 
-/* ==========================================
-   DISEÑO RESPONSIVE
-========================================== */
+/* Diseño responsive */
 
 @media (max-width: 767px) {
 
@@ -1895,10 +1850,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   PANEL ADMINISTRADOR 
-========================================== */
+/* Panel administrador */
 
 /* Fondo y contenido */
 
@@ -1933,9 +1885,7 @@ html {
     font-weight: 700;
 }
 
-/* ==========================================
-   BIENVENIDA
-========================================== */
+/* Bienvenida */
 
 .admin-bienvenida {
     position: relative;
@@ -1998,9 +1948,7 @@ html {
     color: rgba(255, 255, 255, 0.10);
 }
 
-/* ==========================================
-   SECCIONES
-========================================== */
+/* Secciones */
 
 .admin-seccion {
     margin-top: 45px;
@@ -2023,9 +1971,7 @@ html {
     margin-bottom: 0;
 }
 
-/* ==========================================
-   ESTADÍSTICAS
-========================================== */
+/* Estadísticas */
 
 .admin-estadistica {
     min-height: 190px;
@@ -2084,9 +2030,7 @@ html {
     margin-bottom: 0;
 }
 
-/* ==========================================
-   TARJETAS GENERALES
-========================================== */
+/* Tarjetas generales */
 
 .admin-tarjeta {
     background-color: white;
@@ -2097,9 +2041,7 @@ html {
     box-shadow: 0 10px 30px rgba(40, 45, 90, 0.04);
 }
 
-/* ==========================================
-   MAPA DE REPORTES
-========================================== */
+/* Mapa de reportes */
 
 .admin-mapa-encabezado {
     display: flex;
@@ -2159,9 +2101,7 @@ html {
     margin-right: 5px;
 }
 
-/* ==========================================
-   BUSCADOR Y FILTROS
-========================================== */
+/* Buscador y filtros */
 
 .admin-filtros {
     display: flex;
@@ -2212,9 +2152,7 @@ html {
     font-size: 14px;
 }
 
-/* ==========================================
-   TABLA DE REPORTES
-========================================== */
+/* Tabla de reportes */
 
 .admin-tabla {
     margin-bottom: 0;
@@ -2271,9 +2209,7 @@ html {
     line-height: 1.7;
 }
 
-/* ==========================================
-   RESPONSIVE
-========================================== */
+/* Responsive */
 
 @media (max-width: 991px) {
 
@@ -2337,16 +2273,7 @@ html {
     }
 }
 
-
-/* ==========================================
-   CÓMO FUNCIONA
-========================================== */
-
-/* Desplazamiento suave */
-
-html {
-    scroll-behavior: smooth;
-}
+/* Cómo funciona */
 
 /* Sección principal */
 
@@ -2505,9 +2432,7 @@ html {
     }
 }
 
-/* ======================================
-   VOTACIÓN COMUNITARIA - RECIPU
-====================================== */
+/* Votación comunitaria - RECIPU */
 
 .seguimiento-tarjeta-voto {
     background-color: #FFFFFF;
@@ -2565,10 +2490,7 @@ html {
     cursor: default;
 }
 
-
-/* ======================================
-   PRIORIDAD DE REPORTES - RECIPU
-====================================== */
+/* Prioridad de reportes - RECIPU */
 
 .prioridad-recipu {
     display: inline-block;
@@ -2600,9 +2522,7 @@ html {
     color: #166534;
 }
 
-/* ======================================
-   GESTIÓN DE ESTADOS - ADMINISTRADOR
-====================================== */
+/* Gestión de estados - administrador */
 
 .admin-selector-estado {
     min-width: 135px;
@@ -2620,11 +2540,7 @@ html {
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
 }
 
-/*==============================================================================*/
-
-/* ==========================================
-   COMUNIDAD - RECIPU
-========================================== */
+/* Comunidad - RECIPU */
 
 .comunidad-contenido,
 .detalle-contenido {
@@ -2846,9 +2762,7 @@ html {
     color: #166534;
 }
 
-/* ==========================================
-   DETALLE DEL REPORTE
-========================================== */
+/* Detalle del reporte */
 
 .detalle-contenido {
     max-width: 1100px;
@@ -2958,9 +2872,7 @@ html {
     z-index: 0;
 }
 
-/* ==========================================
-   COMENTARIOS COMUNITARIOS
-========================================== */
+/* Comentarios comunitarios */
 
 .detalle-comentarios {
     margin-top: 30px;
@@ -3051,9 +2963,7 @@ html {
     white-space: pre-wrap;
 }
 
-/* ==========================================
-   DISEÑO RESPONSIVE
-========================================== */
+/* Diseño responsive */
 
 @media (max-width: 767px) {
 
@@ -3112,7 +3022,7 @@ html {
     }
 }
 
-/* ALINEACIÓN DE TARJETAS DE COMUNIDAD */
+/* Alineación de tarjetas de comunidad */
 
 #listaComunidad .seguimiento-tarjeta-voto {
     display: flex;
@@ -3141,7 +3051,7 @@ html {
     margin-top: 0 !important;
 }
 
-/* PERFIL DE USUARIO - PÁGINA PRINCIPAL */
+/* Perfil de usuario - página principal */
 #accesoInvitado[hidden], #perfilInicio[hidden], #perfilInicio [hidden] { display: none !important; }
 .perfil-inicio { min-width: 0; }
 .perfil-boton { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 30px; background: #EDE9FE; color: var(--azul); font-weight: 600; max-width: 100%; }
