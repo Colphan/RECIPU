@@ -16,11 +16,8 @@ enlacesMenu.forEach(enlace => {
 
 });
 
+// Formulario de inicio de sesión
 
-
-// FORMULARIO DE INICIO DE SESIÓN
-
-// Buscar el formulario por su ID
 const formLogin=document.getElementById('formLogin');
 async function enviarAuth(ruta,datos){
     const r=await fetch('/api/auth/'+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)});
@@ -59,18 +56,13 @@ for(const enlace of document.querySelectorAll('a[href="login.html"].btn-login'))
 }
 if(document.body.classList.contains('pagina-ciudadano')) fetch('/api/auth/sesion').then(r=>r.ok?r.json():null).then(u=>{const h=document.querySelector('.ciudadano-bienvenida h1');if(u&&h)h.textContent='Bienvenido a RECIPU, '+u.nombre;}).catch(console.error);
 
-// ======================================
-// CREAR REPORTE
-// ======================================
+// Crear reporte
 
 const formCrearReporte = document.getElementById("formCrearReporte");
 
 if (formCrearReporte) {
 
-    // ======================================
-    // 0. CARGAR CATEGORÍAS DESDE MYSQL
-    // ======================================
-
+    // Cargar categorías desde MySQL
 
     async function cargarCategorias() {
 
@@ -116,9 +108,7 @@ if (formCrearReporte) {
 
     cargarCategorias();
 
-    // ======================================
-    // 1. MAPA INTERACTIVO
-    // ======================================
+    // Mapa interactivo
 
     // Ubicación inicial aproximada de Costa Rica
     const mapa = L.map("mapaReporte").setView([9.93, -84.09], 10);
@@ -134,34 +124,24 @@ if (formCrearReporte) {
         }
     ).addTo(mapa);
 
-
-
-    // Variable para guardar el marcador
     let marcador = null;
 
-    // ======================================
-    // 2. FUNCIÓN PARA SELECCIONAR UBICACIÓN
-    // ======================================
+    // Función para seleccionar ubicación
 
     function seleccionarUbicacion(latitud, longitud) {
 
-        // Si ya existe un marcador, moverlo
         if (marcador) {
             marcador.setLatLng([latitud, longitud]);
         } else {
 
-            // Si no existe, crear uno nuevo
             marcador = L.marker([latitud, longitud]).addTo(mapa);
         }
 
-        // Guardar las coordenadas
         document.getElementById("latitudReporte").value = latitud;
         document.getElementById("longitudReporte").value = longitud;
 
-        // Mostrar las coordenadas seleccionadas
         obtenerDireccion(latitud, longitud);
     }
-
 
     let ultimaConsulta = 0;
     let direccionReporte = "";
@@ -199,10 +179,8 @@ if (formCrearReporte) {
                 return;
             }
 
-            // Guardar la dirección obtenida
             direccionReporte = datos.display_name || "";
 
-            // Mostrar la dirección seleccionada
             ubicacion.textContent = direccionReporte
                 ? "Dirección: " + direccionReporte
                 : "No encontramos una dirección exacta.";
@@ -220,12 +198,8 @@ if (formCrearReporte) {
         }
     }
 
+    // Seleccionar ubicación manualmente
 
-    // ======================================
-    // 3. SELECCIONAR UBICACIÓN MANUALMENTE
-    // ======================================
-
-    // Cuando el usuario hace clic sobre el mapa
     mapa.on("click", function (evento) {
 
         const latitud = evento.latlng.lat;
@@ -235,9 +209,7 @@ if (formCrearReporte) {
 
     });
 
-    // ======================================
-    // 4. OBTENER UBICACIÓN ACTUAL
-    // ======================================
+    // Obtener ubicación actual
 
     const btnUbicacionActual =
         document.getElementById("btnUbicacionActual");
@@ -246,13 +218,11 @@ if (formCrearReporte) {
 
         btnUbicacionActual.addEventListener("click", function () {
 
-            // Comprobar si el navegador permite geolocalización
             if (!navigator.geolocation) {
                 alert("Tu navegador no permite obtener la ubicación actual.");
                 return;
             }
 
-            // Desactivar el botón mientras busca la ubicación
             btnUbicacionActual.disabled = true;
 
             btnUbicacionActual.innerHTML =
@@ -273,7 +243,6 @@ if (formCrearReporte) {
                     // Colocar o mover el marcador
                     seleccionarUbicacion(latitud, longitud);
 
-                    // Restaurar el botón
                     btnUbicacionActual.disabled = false;
 
                     btnUbicacionActual.innerHTML =
@@ -305,7 +274,6 @@ if (formCrearReporte) {
 
                     alert(mensaje);
 
-                    // Restaurar el botón
                     btnUbicacionActual.disabled = false;
 
                     btnUbicacionActual.innerHTML =
@@ -326,9 +294,7 @@ if (formCrearReporte) {
 
     }
 
-    // ======================================
-    // 5. VISTA PREVIA DE LA FOTOGRAFÍA
-    // ======================================
+    // Vista previa de la fotografía
 
     const fotoReporte = document.getElementById("fotoReporte");
 
@@ -370,7 +336,6 @@ if (formCrearReporte) {
 
         const archivo = fotoReporte.files[0];
 
-        // Si no seleccionó ninguna fotografía
         if (!archivo) {
             return;
         }
@@ -406,7 +371,6 @@ if (formCrearReporte) {
             return;
         }
 
-        // Crear la vista previa
         urlFotoAnterior = URL.createObjectURL(archivo);
 
         vistaPrevia.src = urlFotoAnterior;
@@ -415,48 +379,38 @@ if (formCrearReporte) {
 
         contenedorVistaPrevia.style.display = "block";
 
-        // Limpiar mensajes anteriores
         mensajeReporte.textContent = "";
 
         mensajeReporte.className = "registro-mensaje";
 
     });
 
-    // ======================================
-    // 6. VALIDACIÓN DEL FORMULARIO
-    // ======================================
+    // Validación del formulario
 
     let enviandoReporte = false;
     formCrearReporte.addEventListener("submit", async function (evento) {
 
-        // Evitar que la página se recargue
         evento.preventDefault();
 
         if (enviandoReporte) {
             return;
         }
 
-        // Obtener categoría
         const categoria =
             document.getElementById("categoriaReporte").value;
 
-        // Obtener descripción
         const descripcion =
             document.getElementById("descripcionReporte").value.trim();
 
-        // Obtener ubicación seleccionada
         const latitud =
             document.getElementById("latitudReporte").value;
 
         const longitud =
             document.getElementById("longitudReporte").value;
 
-        // Obtener fotografía
         const archivo = fotoReporte.files[0];
 
-        // ======================================
-        // VALIDAR CATEGORÍA
-        // ======================================
+        // Validar categoría
 
         if (!categoria) {
 
@@ -468,9 +422,7 @@ if (formCrearReporte) {
             return;
         }
 
-        // ======================================
-        // VALIDAR DESCRIPCIÓN
-        // ======================================
+        // Validar descripción
 
         if (descripcion.length < 15) {
 
@@ -482,9 +434,7 @@ if (formCrearReporte) {
             return;
         }
 
-        // ======================================
-        // VALIDAR UBICACIÓN
-        // ======================================
+        // Validar ubicación
 
         if (!latitud || !longitud) {
 
@@ -496,9 +446,7 @@ if (formCrearReporte) {
             return;
         }
 
-        // ======================================
-        // VALIDAR FOTOGRAFÍA
-        // ======================================
+        // Validar fotografía
 
         if (!archivo) {
 
@@ -536,13 +484,9 @@ if (formCrearReporte) {
             return;
         }
 
-        // ======================================
-        // FORMULARIO COMPLETO
-        // ======================================
+        // Formulario completo
 
-        // ======================================
-        // 7. ENVIAR REPORTE AL BACKEND
-        // ======================================
+        // Enviar reporte al backend
 
         const datos = new FormData();
 
@@ -625,10 +569,7 @@ if (formCrearReporte) {
 
 }
 
-
-// ======================================
-// CALCULAR PRIORIDAD DE REPORTES
-// ======================================
+// Calcular prioridad de reportes
 
 function calcularPrioridad(reporte) {
 
@@ -651,18 +592,14 @@ function calcularPrioridad(reporte) {
     return "baja";
 }
 
-// ======================================
-// PANEL CIUDADANO
-// ======================================
+// Panel ciudadano
 
 const ciudadanoReportesRecientes =
     document.getElementById("ciudadanoReportesRecientes");
 
 if (ciudadanoReportesRecientes) {
 
-    // ======================================
-    // 1. ELEMENTOS DEL PANEL
-    // ======================================
+    // Elementos del panel
 
     const recibidos =
         document.getElementById("ciudadanoRecibidos");
@@ -677,9 +614,7 @@ if (ciudadanoReportesRecientes) {
     const contenidoVacio =
         ciudadanoReportesRecientes.innerHTML;
 
-    // ======================================
-    // 2. CONSULTAR REPORTES DEL CIUDADANO
-    // ======================================
+    // Consultar reportes del ciudadano
 
     async function cargarPanelCiudadano() {
 
@@ -712,9 +647,7 @@ if (ciudadanoReportesRecientes) {
         }
     }
 
-    // ======================================
-    // 3. ACTUALIZAR ESTADÍSTICAS
-    // ======================================
+    // Actualizar estadísticas
 
     function actualizarResumenCiudadano(reportes) {
 
@@ -731,9 +664,7 @@ if (ciudadanoReportesRecientes) {
         ).length;
     }
 
-    // ======================================
-    // 4. MOSTRAR REPORTES RECIENTES
-    // ======================================
+    // Mostrar reportes recientes
 
     function mostrarReportesRecientes(reportes) {
 
@@ -759,7 +690,6 @@ if (ciudadanoReportesRecientes) {
             tarjeta.className =
                 "seguimiento-tarjeta-voto text-start mb-3";
 
-            // Categoría
             const titulo = document.createElement("h3");
             titulo.textContent = reporte.categoria;
 
@@ -769,17 +699,14 @@ if (ciudadanoReportesRecientes) {
             numero.textContent =
                 "Reporte #" + reporte.id_reporte;
 
-            // Descripción
             const descripcion = document.createElement("p");
 
             descripcion.textContent = reporte.descripcion;
 
-            // Estado
             const estado = document.createElement("p");
 
             estado.textContent = "Estado: " + reporte.estado;
 
-            // Fecha
             const fecha = document.createElement("p");
 
             fecha.textContent =
@@ -787,7 +714,6 @@ if (ciudadanoReportesRecientes) {
                 new Date(reporte.fecha_creacion)
                     .toLocaleDateString("es-CR");
 
-            // Prioridad
             const prioridad = document.createElement("span");
 
             prioridad.className =
@@ -818,16 +744,12 @@ if (ciudadanoReportesRecientes) {
         ciudadanoReportesRecientes.appendChild(boton);
     }
 
-    // ======================================
-    // 5. INICIALIZAR PANEL
-    // ======================================
+    // Inicializar panel
 
     cargarPanelCiudadano();
 }
 
-// ======================================
-// SEGUIMIENTO DE REPORTES
-// ======================================
+// Seguimiento de reportes
 
 const listaReportes = document.getElementById("listaReportes");
 
@@ -842,9 +764,7 @@ if (listaReportes) {
 
     let reportes = [];
 
-    // ======================================
-    // 1. OBTENER REPORTES DESDE MYSQL
-    // ======================================
+    // Obtener reportes desde MySQL
 
     async function cargarMisReportes() {
 
@@ -893,9 +813,7 @@ if (listaReportes) {
         }
     }
 
-    // ======================================
-    // 2. ACTUALIZAR ESTADÍSTICAS
-    // ======================================
+    // Actualizar estadísticas
 
     function actualizarEstadisticas() {
 
@@ -912,9 +830,7 @@ if (listaReportes) {
         ).length;
     }
 
-    // ======================================
-    // 3. FILTRAR Y MOSTRAR REPORTES
-    // ======================================
+    // Filtrar y mostrar reportes
 
     function mostrarReportes() {
 
@@ -962,20 +878,16 @@ if (listaReportes) {
             return;
         }
 
-        // ======================================
-        // 4. CREAR TARJETAS DE REPORTES
-        // ======================================
+        // Crear tarjetas de reportes
 
         reportesFiltrados.forEach(function (reporte) {
 
             const tarjeta = document.createElement("article");
             tarjeta.className = "seguimiento-tarjeta-voto";
 
-            // Categoría
             const titulo = document.createElement("h3");
             titulo.textContent = reporte.categoria;
 
-            // Descripción
             const descripcion = document.createElement("p");
             descripcion.textContent = reporte.descripcion;
 
@@ -983,7 +895,6 @@ if (listaReportes) {
             const numeroReporte = document.createElement("p");
             numeroReporte.textContent = "Reporte #" + reporte.id;
 
-            // Estado
             const estadoReporte = document.createElement("p");
 
             estadoReporte.textContent =
@@ -1039,9 +950,7 @@ if (listaReportes) {
         });
     }
 
-    // ======================================
-    // 5. EVENTOS DEL BUSCADOR Y FILTROS
-    // ======================================
+    // Eventos del buscador y filtros
 
     buscarReporte.addEventListener("input", mostrarReportes);
 
@@ -1051,18 +960,13 @@ if (listaReportes) {
     cargarMisReportes();
 }
 
-
-// ======================================
-// PANEL ADMINISTRADOR
-// ======================================
+// Panel administrador
 
 const tablaAdmin = document.getElementById("adminTablaReportes");
 
 if (tablaAdmin) {
 
-    // ======================================
-    // 1. ELEMENTOS DEL PANEL
-    // ======================================
+    // Elementos del panel
 
     const buscarAdmin =
         document.getElementById("adminBuscarReporte");
@@ -1082,15 +986,12 @@ if (tablaAdmin) {
     const totalResueltos =
         document.getElementById("adminResueltos");
 
-
     let reportesAdmin = [];
     let actualizando = false;
     let mapaAdmin = null;
     let capaAdmin = null;
 
-    // ======================================
-    // 2. ACTUALIZAR ESTADÍSTICAS
-    // ======================================
+    // Actualizar estadísticas
 
     function actualizarEstadisticasAdmin() {
 
@@ -1110,10 +1011,7 @@ if (tablaAdmin) {
 
     }
 
-
-    // ======================================
-    // FILTRAR Y MOSTRAR REPORTES
-    // ======================================
+    // Filtrar y mostrar reportes
 
     function filtrarReportesAdmin() {
 
@@ -1178,14 +1076,11 @@ if (tablaAdmin) {
                 return celda;
             }
 
-
             agregarCelda(reporte.id_reporte);
             agregarCelda(reporte.categoria);
             agregarCelda(new Date(reporte.fecha_creacion).toLocaleDateString("es-CR"));
 
-            // ======================================
-            // SELECTOR PARA CAMBIAR EL ESTADO
-            // ======================================
+            // Selector para cambiar el estado
 
             const celdaEstado = document.createElement("td");
 
@@ -1239,7 +1134,6 @@ if (tablaAdmin) {
             // Continuar con las demás columnas
             agregarCelda(reporte.votos);
 
-
             // Calcular y mostrar prioridad
             const nivel = calcularPrioridad(reporte);
 
@@ -1274,10 +1168,7 @@ if (tablaAdmin) {
         });
     }
 
-
-    // ======================================
-    // 4. EVENTOS DE BÚSQUEDA
-    // ======================================
+    // Eventos de búsqueda
 
     buscarAdmin.addEventListener("input", filtrarReportesAdmin);
 
@@ -1328,9 +1219,7 @@ if (tablaAdmin) {
     cargarAdmin();
 }
 
-// ======================================
-// SISTEMA DE VOTACIONES - RECIPU
-// ======================================
+// Sistema de votaciones - RECIPU
 
 // Consultar los votos del ciudadano
 
@@ -1349,7 +1238,6 @@ async function consultarMisVotos() {
     return new Set(votos.map(Number));
 
 }
-
 
 // Registrar o retirar un voto
 
@@ -1376,10 +1264,7 @@ async function cambiarVoto(idReporte, apoyado) {
 
 }
 
-//==========================================================================================
-// ======================================
-// PANTALLA DE COMUNIDAD - RECIPU
-// ======================================
+// Pantalla de comunidad - RECIPU
 
 const listaComunidad = document.getElementById("listaComunidad");
 
@@ -1400,9 +1285,7 @@ if (listaComunidad) {
     let votacionesHabilitadas = false;
     const votosPendientes = new Set();
 
-    // ======================================
-    // 1. CONSULTAR REPORTES
-    // ======================================
+    // Consultar reportes
 
     async function cargarReportesComunidad() {
 
@@ -1468,9 +1351,7 @@ if (listaComunidad) {
         }
     }
 
-    // ======================================
-    // 2. BUSCAR Y FILTRAR REPORTES
-    // ======================================
+    // Buscar y filtrar reportes
 
     function mostrarComunidad() {
 
@@ -1500,9 +1381,7 @@ if (listaComunidad) {
 
         listaComunidad.innerHTML = "";
 
-        // ======================================
-        // 3. ESTADO VACIO
-        // ======================================
+        // Estado vacio
 
         if (reportesFiltrados.length === 0) {
 
@@ -1525,9 +1404,7 @@ if (listaComunidad) {
             return;
         }
 
-        // ======================================
-        // 4. GENERAR TARJETAS
-        // ======================================
+        // Generar tarjetas
 
         reportesFiltrados.forEach(function (reporte) {
 
@@ -1540,18 +1417,15 @@ if (listaComunidad) {
             tarjeta.className =
                 "seguimiento-tarjeta-voto h-100 d-flex flex-column";
 
-            // Categoria
             const titulo = document.createElement("h3");
 
             titulo.textContent = reporte.categoria;
 
-            // Numero del reporte
             const numero = document.createElement("p");
 
             numero.textContent =
                 "Reporte #" + reporte.id_reporte;
 
-            // Descripcion
             const descripcion = document.createElement("p");
 
             descripcion.textContent =
@@ -1559,14 +1433,12 @@ if (listaComunidad) {
                     ? reporte.descripcion.slice(0, 150) + "..."
                     : reporte.descripcion;
 
-            // Ubicacion
             const ubicacion = document.createElement("p");
 
             ubicacion.textContent =
                 "Ubicación: " +
                 (reporte.direccion || "Sin dirección registrada");
 
-            // Fecha
             const fecha = document.createElement("p");
 
             fecha.textContent =
@@ -1574,13 +1446,11 @@ if (listaComunidad) {
                 new Date(reporte.fecha_creacion)
                     .toLocaleDateString("es-CR");
 
-            // Estado
             const estadoReporte = document.createElement("p");
 
             estadoReporte.textContent =
                 "Estado: " + reporte.estado;
 
-            // Prioridad
             const prioridad = document.createElement("span");
 
             prioridad.className =
@@ -1590,10 +1460,7 @@ if (listaComunidad) {
             prioridad.textContent =
                 "Prioridad " + reporte.prioridad;
 
-
-            // ======================================
-            // 5. ZONA DE VOTACIONES
-            // ======================================
+            // Zona de votaciones
 
             const zonaVotos = document.createElement("div");
 
@@ -1654,8 +1521,6 @@ if (listaComunidad) {
 
             }
 
-            // Contador de votos
-
             const cantidadVotos = document.createElement("span");
 
             cantidadVotos.textContent =
@@ -1715,10 +1580,7 @@ if (listaComunidad) {
             zonaVotos.appendChild(botonVotar);
             zonaVotos.appendChild(cantidadVotos);
 
-
-            // ======================================
-            // 6. BOTON VER DETALLE
-            // ======================================
+            // Boton ver detalle
 
             const botonDetalle = document.createElement("a");
 
@@ -1730,9 +1592,7 @@ if (listaComunidad) {
 
             botonDetalle.textContent = "Ver detalle";
 
-            // ======================================
-            // 7. CONSTRUIR TARJETA
-            // ======================================
+            // Construir tarjeta
 
             tarjeta.appendChild(titulo);
             tarjeta.appendChild(numero);
@@ -1750,9 +1610,7 @@ if (listaComunidad) {
         });
     }
 
-    // ======================================
-    // 8. EVENTOS
-    // ======================================
+    // Eventos
 
     buscarComunidad.addEventListener(
         "input", mostrarComunidad
@@ -1762,9 +1620,7 @@ if (listaComunidad) {
         "change", mostrarComunidad
     );
 
-    // ======================================
-    // 9. INICIALIZAR COMUNIDAD
-    // ======================================
+    // Inicializar comunidad
 
     fetch('/api/auth/sesion').then(async r => {
         if (r.status === 401) { location.replace('login.html'); return; }
@@ -1775,19 +1631,14 @@ if (listaComunidad) {
     }).catch(error => { totalComunidad.textContent = error.message; });
 }
 
-
-// ======================================
-// DETALLE DEL REPORTE - RECIPU
-// ======================================
+// Detalle del reporte - RECIPU
 
 const contenidoDetalle =
     document.getElementById("contenidoDetalle");
 
 if (contenidoDetalle) {
 
-    // ======================================
-    // 1. IDENTIFICAR EL REPORTE
-    // ======================================
+    // Identificar el reporte
 
     const parametros = new URLSearchParams(
         window.location.search
@@ -1800,10 +1651,7 @@ if (contenidoDetalle) {
 
     let mapaDetalle = null;
 
-
-    // ======================================
-    // 2. NAVEGACIÓN
-    // ======================================
+    // Navegación
 
     const volverDetalle =
         document.getElementById("volverDetalle");
@@ -1834,9 +1682,7 @@ if (contenidoDetalle) {
         await cargarDetalleReporte();
     }
 
-    // ======================================
-    // 3. MOSTRAR INFORMACIÓN DEL REPORTE
-    // ======================================
+    // Mostrar información del reporte
 
     function mostrarDetalleReporte(reporte) {
 
@@ -1858,7 +1704,6 @@ if (contenidoDetalle) {
 
         document.getElementById("detalleDireccion").textContent =
             reporte.direccion || "Sin dirección registrada";
-
 
         // Mostrar estado
 
@@ -1886,7 +1731,6 @@ if (contenidoDetalle) {
 
         }
 
-
         // Mostrar prioridad
 
         const prioridad =
@@ -1900,7 +1744,6 @@ if (contenidoDetalle) {
         prioridad.className =
             "prioridad-recipu prioridad-" + nivel;
 
-
         // Mostrar sistema de votaciones
 
         if (rolDetalle === 'ciudadano') {
@@ -1909,11 +1752,9 @@ if (contenidoDetalle) {
             document.getElementById('detalleZonaVotos').textContent = Number(reporte.votos) + ' votos';
         }
 
-
         // Mostrar fotografía
 
         mostrarFotografia(reporte);
-
 
         // Mostrar mapa
 
@@ -1925,10 +1766,7 @@ if (contenidoDetalle) {
 
     }
 
-
-    // ======================================
-    // SISTEMA DE VOTACIONES EN DETALLE
-    // ======================================
+    // Sistema de votaciones en detalle
 
     async function mostrarVotacionDetalle(reporte) {
 
@@ -2080,10 +1918,7 @@ if (contenidoDetalle) {
 
     }
 
-
-    // ======================================
-    // 4. MOSTRAR FOTOGRAFÍA
-    // ======================================
+    // Mostrar fotografía
 
     function mostrarFotografia(reporte) {
 
@@ -2111,7 +1946,6 @@ if (contenidoDetalle) {
         mensajeFotografia.textContent =
             "Cargando fotografía...";
 
-
         // Cuando la fotografía carga correctamente
 
         fotografia.onload = function () {
@@ -2120,7 +1954,6 @@ if (contenidoDetalle) {
             sinFotografia.hidden = true;
 
         };
-
 
         // Cuando no se puede recuperar la fotografía
 
@@ -2134,7 +1967,6 @@ if (contenidoDetalle) {
 
         };
 
-
         // Consultar fotografía mediante la API
 
         fotografia.src =
@@ -2144,10 +1976,7 @@ if (contenidoDetalle) {
 
     }
 
-
-    // ======================================
-    // 5. MAPA DEL REPORTE
-    // ======================================
+    // Mapa del reporte
 
     function mostrarMapaDetalle(latitud, longitud, direccion) {
 
@@ -2181,7 +2010,6 @@ if (contenidoDetalle) {
 
         }
 
-
         // Eliminar mapa anterior
 
         if (mapaDetalle) {
@@ -2191,7 +2019,6 @@ if (contenidoDetalle) {
         }
 
         contenedor.textContent = "";
-
 
         // Crear mapa
 
@@ -2209,14 +2036,12 @@ if (contenidoDetalle) {
             }
         ).addTo(mapaDetalle);
 
-
         // Crear marcador
 
         const marcador = L.marker([
             Number(latitud),
             Number(longitud)
         ]).addTo(mapaDetalle);
-
 
         // Mostrar dirección
 
@@ -2235,10 +2060,7 @@ if (contenidoDetalle) {
 
     }
 
-
-    // ======================================
-    // 6. COMENTARIOS
-    // ======================================
+    // Comentarios
 
     const formComentario =
         document.getElementById("formComentario");
@@ -2252,7 +2074,6 @@ if (contenidoDetalle) {
     const mensajeComentario =
         document.getElementById("mensajeComentario");
 
-
     // Contador de caracteres
 
     textoComentario.addEventListener("input", function () {
@@ -2261,7 +2082,6 @@ if (contenidoDetalle) {
             textoComentario.value.length + " / 500 caracteres";
 
     });
-
 
     const listaComentarios = document.getElementById("listaComentarios");
     const botonPublicar = formComentario.querySelector("button[type=submit]");
@@ -2329,10 +2149,7 @@ if (contenidoDetalle) {
         }
     });
 
-
-    // ======================================
-    // 7. MOSTRAR MENSAJES DEL REPORTE
-    // ======================================
+    // Mostrar mensajes del reporte
 
     function mostrarErrorDetalle(titulo, mensaje) {
 
@@ -2348,10 +2165,7 @@ if (contenidoDetalle) {
 
     }
 
-
-    // ======================================
-    // 8. CONSULTAR REPORTE EN EL BACKEND
-    // ======================================
+    // Consultar reporte en el backend
 
     async function cargarDetalleReporte() {
 
@@ -2414,10 +2228,7 @@ if (contenidoDetalle) {
 
     }
 
-
-    // ======================================
-    // 9. INICIAR PANTALLA
-    // ======================================
+    // Iniciar pantalla
 
     prepararDetalle().catch(error => {
         console.error(error);
@@ -2426,8 +2237,7 @@ if (contenidoDetalle) {
 
 }
 
-
-// PERFIL DE USUARIO EN LA PÁGINA PRINCIPAL
+// Perfil de usuario en la página principal
 if (document.getElementById('perfilInicio')) {
     const perfil = document.getElementById('perfilInicio');
     const invitado = document.getElementById('accesoInvitado');
