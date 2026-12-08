@@ -3111,3 +3111,50 @@ html {
         transform: none;
     }
 }
+
+/* ALINEACIÓN DE TARJETAS DE COMUNIDAD */
+
+#listaComunidad .seguimiento-tarjeta-voto {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Alinear las etiquetas de prioridad */
+
+#listaComunidad .prioridad-recipu {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+/* Alinear los botones y contadores de votos */
+
+#listaComunidad .seguimiento-zona-votos {
+    margin-top: 16px;
+    margin-bottom: 20px;
+}
+
+/* Mantener los botones de detalle alineados */
+
+#listaComunidad .comunidad-ver-detalle {
+    margin-top: 0 !important;
+}
+
+/* PERFIL DE USUARIO - PÁGINA PRINCIPAL */
+#accesoInvitado[hidden], #perfilInicio[hidden], #perfilInicio [hidden] { display: none !important; }
+.perfil-inicio { min-width: 0; }
+.perfil-boton { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 30px; background: #EDE9FE; color: var(--azul); font-weight: 600; max-width: 100%; }
+.perfil-boton:hover, .perfil-boton.show { background: #E0E7FF; color: var(--azul); }
+.perfil-avatar { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; background: var(--indigo); color: white; font-size: 19px; }
+.perfil-nombre { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.perfil-menu { min-width: 230px; max-width: 300px; padding: 8px; border: 1px solid #E0E3F2; border-radius: 16px; box-shadow: 0 12px 35px rgba(36,59,128,.12); }
+.perfil-cabecera { padding: 10px 12px; overflow-wrap: anywhere; }
+.perfil-cabecera strong, .perfil-cabecera small { display: block; }
+.perfil-cabecera small { color: #697187; margin-top: 4px; }
+.perfil-menu .dropdown-item { border-radius: 9px; padding: 10px 12px; }
+.perfil-menu .dropdown-item i { margin-right: 8px; }
+.perfil-menu .dropdown-item:hover { background: #EDE9FE; }
+@media (max-width: 991px) { .perfil-inicio { margin-bottom: 15px; } .perfil-menu { max-width: 100%; } .perfil-nombre { max-width: 190px; } }
+
+#menuPrincipal a[hidden], main a[hidden] { display: none !important; }

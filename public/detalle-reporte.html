@@ -26,7 +26,7 @@
 
     <!-- MENÚ DE NAVEGACIÓN -->
 
-    <nav class="navbar navbar-expand-lg bg-white">
+    <nav class="navbar navbar-expand-lg bg-white" id="navDetalle" hidden>
         <div class="container">
 
             <a class="navbar-brand logo-recipu" href="ciudadano.html">
@@ -244,7 +244,7 @@
                         Comentarios de la comunidad
                     </h2>
 
-                    <p>
+                    <p id="invitacionComentario" hidden>
                         Compartí información útil sobre este problema.
                         Mantené una participación respetuosa.
                     </p>
@@ -253,7 +253,7 @@
 
                 <!-- FORMULARIO -->
 
-                <form id="formComentario">
+                <form id="formComentario" hidden>
 
                     <label for="textoComentario" class="form-label">
                         Escribí un comentario

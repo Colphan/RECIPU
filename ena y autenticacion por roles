@@ -1,0 +1,10 @@
+A	backend/config/mailer.js
+M	backend/middlewares/auth.middleware.js
+M	backend/routes/auth.routes.js
+A	database/04_verificacion.sql
+M	package-lock.json
+M	package.json
+A	public/cuenta.html
+A	public/js/cuenta.js
+M	public/js/script.js
+M	public/login.html

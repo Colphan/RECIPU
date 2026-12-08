@@ -24,21 +24,34 @@ enlacesMenu.forEach(enlace => {
 const formLogin=document.getElementById('formLogin');
 async function enviarAuth(ruta,datos){
     const r=await fetch('/api/auth/'+ruta,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(datos)});
-    const d=await r.json();if(!r.ok)throw new Error(d.mensaje);return d;
+    const d=await r.json();if(!r.ok){const error=new Error(d.mensaje);error.codigo=d.codigo;throw error;}return d;
 }
 function conectarFormulario(form, mensaje, accion){
     form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;mensaje.textContent='Procesando...';mensaje.className='registro-mensaje';try{await accion();}catch(err){mensaje.textContent=err.message;mensaje.className='registro-mensaje error';}finally{btn.disabled=false;}});
 }
+function abrirVerificacionPendiente(correo, enviado, nuevaCuenta){
+    sessionStorage.setItem('recipu.verificacion', JSON.stringify({correo, enviado, nuevaCuenta, hasta: enviado ? Date.now()+60000 : 0}));
+    location.href='cuenta.html?modo=pendiente';
+}
 if(formLogin) conectarFormulario(formLogin,document.getElementById('mensajeLogin'),async()=>{
-    const d=await enviarAuth('login',{correo:document.getElementById('correo').value.trim(),contrasena:document.getElementById('contrasena').value,recordar:document.getElementById('recordarSesion').checked});
-    location.href=d.rol==='administrador'?'administrador.html':'ciudadano.html';
+    const correo=document.getElementById('correo').value.trim();
+    try {
+        const d=await enviarAuth('login',{correo,contrasena:document.getElementById('contrasena').value,recordar:document.getElementById('recordarSesion').checked});
+        sessionStorage.removeItem('recipu.verificacion');
+        location.href=d.rol==='administrador'?'administrador.html':'ciudadano.html';
+    } catch(error){
+        if(error.codigo==='CORREO_NO_VERIFICADO') abrirVerificacionPendiente(correo,false,false);
+        else throw error;
+    }
 });
 const formRegistro=document.getElementById('formRegistro');
 if(formRegistro) conectarFormulario(formRegistro,document.getElementById('mensajeRegistro'),async()=>{
     const contrasena=document.getElementById('contrasenaRegistro').value;
+    const correo=document.getElementById('correoRegistro').value.trim();
     if(contrasena!==document.getElementById('confirmarContrasena').value)throw new Error('Las contraseñas no coinciden.');
-    const d=await enviarAuth('registro',{nombre:document.getElementById('nombreRegistro').value.trim(),correo:document.getElementById('correoRegistro').value.trim(),contrasena});
-    const m=document.getElementById('mensajeRegistro');m.textContent=d.mensaje;m.className='registro-mensaje exito';formRegistro.reset();
+    const d=await enviarAuth('registro',{nombre:document.getElementById('nombreRegistro').value.trim(),correo,contrasena});
+    formRegistro.reset();
+    abrirVerificacionPendiente(correo,d.correoEnviado===true,true);
 });
 for(const enlace of document.querySelectorAll('a[href="login.html"].btn-login')){
     if(!enlace.textContent.includes('Salir'))continue;
@@ -1753,7 +1766,13 @@ if (listaComunidad) {
     // 9. INICIALIZAR COMUNIDAD
     // ======================================
 
-    cargarReportesComunidad();
+    fetch('/api/auth/sesion').then(async r => {
+        if (r.status === 401) { location.replace('login.html'); return; }
+        if (!r.ok) throw new Error('No fue posible consultar la sesión.');
+        const usuario = await r.json();
+        if (usuario.rol !== 'ciudadano') { location.replace('administrador.html'); return; }
+        cargarReportesComunidad();
+    }).catch(error => { totalComunidad.textContent = error.message; });
 }
 
 
@@ -1789,28 +1808,31 @@ if (contenidoDetalle) {
     const volverDetalle =
         document.getElementById("volverDetalle");
 
-    if (parametros.get("origen") === "admin") {
-        volverDetalle.href = "administrador.html";
-        volverDetalle.textContent = "← Volver al administrador";
-        const enlaceError = detalleNoEncontrado.querySelector("a");
-        enlaceError.href = "administrador.html";
-        enlaceError.textContent = "Volver al administrador";
+    let rolDetalle = null;
+    async function prepararDetalle() {
+        const respuesta = await fetch('/api/auth/sesion');
+        if (respuesta.status === 401) { location.replace('login.html'); return; }
+        if (!respuesta.ok) throw new Error('No fue posible consultar la sesión.');
+        const usuario = await respuesta.json();
+        rolDetalle = usuario.rol;
+        const nav = document.getElementById('navDetalle');
+        if (rolDetalle === 'administrador') {
+            nav.querySelector('.navbar-brand').href = 'administrador.html';
+            nav.querySelector('.navbar-nav').innerHTML = '<li class="nav-item"><a class="nav-link" href="administrador.html">Panel administrativo</a></li>';
+        }
+        const destino = rolDetalle === 'administrador' ? 'administrador.html' : parametros.get('origen') === 'seguimiento' ? 'seguimiento.html' : 'comunidad.html';
+        const texto = destino === 'administrador.html' ? 'Volver al panel administrativo' : destino === 'seguimiento.html' ? 'Volver a mis reportes' : 'Volver a comunidad';
+        volverDetalle.href = destino;
+        volverDetalle.textContent = '← ' + texto;
+        const enlaceError = detalleNoEncontrado.querySelector('a');
+        enlaceError.href = destino;
+        enlaceError.textContent = texto;
+        nav.hidden = false;
+        formComentario.hidden = rolDetalle !== 'ciudadano';
+        const invitacion = document.getElementById('invitacionComentario');
+        if (invitacion) invitacion.hidden = rolDetalle !== 'ciudadano';
+        await cargarDetalleReporte();
     }
-    if (parametros.get("origen") === "seguimiento") {
-
-        volverDetalle.href = "seguimiento.html";
-
-        volverDetalle.innerHTML =
-            '<i class="bi bi-arrow-left"></i> Volver a mis reportes';
-
-        const enlaceError =
-            detalleNoEncontrado.querySelector("a");
-
-        enlaceError.href = "seguimiento.html";
-        enlaceError.textContent = "Volver a mis reportes";
-
-    }
-
 
     // ======================================
     // 3. MOSTRAR INFORMACIÓN DEL REPORTE
@@ -1881,7 +1903,11 @@ if (contenidoDetalle) {
 
         // Mostrar sistema de votaciones
 
-        mostrarVotacionDetalle(reporte);
+        if (rolDetalle === 'ciudadano') {
+            mostrarVotacionDetalle(reporte);
+        } else {
+            document.getElementById('detalleZonaVotos').textContent = Number(reporte.votos) + ' votos';
+        }
 
 
         // Mostrar fotografía
@@ -2276,7 +2302,7 @@ if (contenidoDetalle) {
 
     formComentario.addEventListener("submit", async function (evento) {
         evento.preventDefault();
-        if (botonPublicar.disabled) return;
+        if (rolDetalle !== "ciudadano" || botonPublicar.disabled) return;
         const contenido = textoComentario.value.trim();
         mensajeComentario.className = "registro-mensaje error";
         if (contenido.length < 3 || contenido.length > 500) {
@@ -2393,6 +2419,60 @@ if (contenidoDetalle) {
     // 9. INICIAR PANTALLA
     // ======================================
 
-    cargarDetalleReporte();
+    prepararDetalle().catch(error => {
+        console.error(error);
+        mostrarErrorDetalle('Error al consultar la sesión', 'Intentá recargar la página.');
+    });
 
+}
+
+
+// PERFIL DE USUARIO EN LA PÁGINA PRINCIPAL
+if (document.getElementById('perfilInicio')) {
+    const perfil = document.getElementById('perfilInicio');
+    const invitado = document.getElementById('accesoInvitado');
+    const salir = document.getElementById('perfilSalir');
+    const enlaces = [...document.querySelectorAll('main a[href="registro.html"], main a[href="crear-reporte.html"], main a[href="seguimiento.html"], #menuPrincipal .nav-link[href="crear-reporte.html"], #menuPrincipal .nav-link[href="seguimiento.html"]')];
+    const originales = enlaces.map(a => ({a, href:a.getAttribute('href'), html:a.innerHTML}));
+    function mostrarInvitado() {
+        perfil.hidden = true;
+        invitado.hidden = false;
+        originales.forEach(({a,href,html}) => { a.setAttribute('href',href); a.innerHTML=html; a.hidden=false; });
+    }
+    async function actualizarPerfilInicio() {
+        try {
+            const respuesta = await fetch('/api/auth/sesion', {cache:'no-store'});
+            if (respuesta.status === 401) { mostrarInvitado(); return; }
+            if (!respuesta.ok) throw new Error('No fue posible consultar la sesión.');
+            const usuario = await respuesta.json();
+            if (!usuario.nombre || !['ciudadano','administrador'].includes(usuario.rol)) throw new Error('Sesión inválida.');
+            const admin = usuario.rol === 'administrador';
+            const panel = admin ? 'administrador.html' : 'ciudadano.html';
+            document.getElementById('perfilNombre').textContent = usuario.nombre;
+            document.getElementById('perfilNombreCompleto').textContent = usuario.nombre;
+            document.getElementById('perfilRol').textContent = admin ? 'Cuenta de administrador' : 'Cuenta de ciudadano';
+            document.getElementById('perfilPanel').href = panel;
+            document.getElementById('perfilPanel').innerHTML = admin ? '<i class="bi bi-grid"></i> Panel administrativo' : '<i class="bi bi-grid"></i> Mi panel';
+            perfil.querySelectorAll('[data-perfil-ciudadano]').forEach(el => el.hidden = admin);
+            originales.forEach(({a,href,html}) => {
+                a.setAttribute('href',href); a.innerHTML=html; a.hidden=false;
+                if (admin && href === 'seguimiento.html') { a.hidden=true; return; }
+                if (href === 'registro.html' || admin) {
+                    a.href = panel;
+                    a.textContent = admin ? 'Panel administrativo' : 'Ir a mi panel';
+                }
+            });
+            invitado.hidden = true;
+            perfil.hidden = false;
+        } catch (error) { mostrarInvitado(); console.error(error); }
+    }
+    salir.addEventListener('click', async () => {
+        if (salir.disabled) return;
+        salir.disabled = true;
+        try { await enviarAuth('logout', {}); mostrarInvitado(); location.replace('index.html'); }
+        catch (error) { alert(error.message); }
+        finally { salir.disabled = false; }
+    });
+    actualizarPerfilInicio();
+    window.addEventListener('pageshow', e => { if (e.persisted) actualizarPerfilInicio(); });
 }

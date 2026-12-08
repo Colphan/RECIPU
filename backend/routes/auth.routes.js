@@ -23,16 +23,16 @@ router.post('/registro',limitarCorreo,async(req,res,next)=>{
  try{
  const email=correo.toLowerCase();const hash=await bcrypt.hash(contrasena,12);
  const [r]=await db.execute('INSERT INTO usuarios (nombre,correo,contrasena_hash,rol) VALUES (?,?,?,?)',[nombre.trim(),email,hash,'ciudadano']);
- try{await emitir({id_usuario:r.insertId,correo:email},'verificar');}catch(e){console.error('Error de envío SMTP:',e.code);return res.status(201).json({mensaje:'Cuenta creada. No se pudo enviar el correo; solicitá un reenvío desde iniciar sesión.'});}
- res.status(201).json({mensaje:'Cuenta creada. Revisá tu correo para verificarla antes de iniciar sesión.'});
- }catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({mensaje:'El correo ya está registrado. Podés solicitar un reenvío desde iniciar sesión.'});next(e);}
+ try{await emitir({id_usuario:r.insertId,correo:email},'verificar');}catch(e){console.error('Error de envío SMTP:',e.code);return res.status(201).json({mensaje:'Cuenta creada. No se pudo enviar el correo.',correoEnviado:false});}
+ res.status(201).json({mensaje:'Cuenta creada. Revisá tu correo para verificarla antes de iniciar sesión.',correoEnviado:true});
+ }catch(e){if(e.code==='ER_DUP_ENTRY')return res.status(409).json({mensaje:'El correo ya está registrado. Iniciá sesión para continuar.'});next(e);}
 });
 router.post('/login',limitar,async(req,res,next)=>{
  const {correo,contrasena,recordar}=req.body||{};
  if(!correoValido(correo)||!claveValida(contrasena))return res.status(401).json({mensaje:'Correo o contraseña incorrectos.'});
  try{const [rows]=await db.execute('SELECT id_usuario,contrasena_hash,rol,correo_verificado FROM usuarios WHERE correo=?',[correo.toLowerCase()]);const u=rows[0];
  if(!u||!await bcrypt.compare(contrasena,u.contrasena_hash))return res.status(401).json({mensaje:'Correo o contraseña incorrectos.'});
- if(!u.correo_verificado)return res.status(403).json({mensaje:'Verificá tu correo antes de ingresar. Podés solicitar un reenvío.'});
+ if(!u.correo_verificado)return res.status(403).json({mensaje:'Verificá tu correo antes de ingresar.',codigo:'CORREO_NO_VERIFICADO'});
  req.session.regenerate(err=>{if(err)return next(err);req.session.idUsuario=u.id_usuario;req.session.cookie.maxAge=recordar===true?30*86400000:null;req.session.save(err=>err?next(err):res.json({rol:u.rol}));});
  }catch(e){next(e);}
 });
