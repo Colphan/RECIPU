@@ -1,47 +1,10 @@
-// Importar conexion con MySQL
-const db = require("../config/db");
-
-// Middleware temporal de autenticacion
-async function autenticarUsuario(req, res, next) {
-
-    // Permitir autenticacion temporal solo en desarrollo local
-    if (
-        process.env.NODE_ENV !== "development" ||
-        process.env.DEV_AUTH !== "true" ||
-        !["127.0.0.1", "::1", "::ffff:127.0.0.1"]
-            .includes(req.socket.remoteAddress)
-    ) {
-        return res.status(401).json({
-            mensaje: "Acceso no autorizado"
-        });
-    }
-
-    try {
-
-        const [usuarios] = await db.execute(
-            "SELECT id_usuario, nombre, correo, rol FROM usuarios WHERE id_usuario = ?",
-            [process.env.DEV_USER_ID]
-        );
-
-        if (usuarios.length === 0) {
-            return res.status(401).json({
-                mensaje: "Usuario no encontrado"
-            });
-        }
-
-        req.usuario = usuarios[0];
-
-        next();
-
-    } catch (error) {
-
-        console.error(error.message);
-
-        res.status(500).json({
-            mensaje: "Error de autenticacion"
-        });
-    }
+const db = require('../config/db');
+async function autenticarUsuario(req,res,next) {
+  if (!req.session?.idUsuario) return res.status(401).json({mensaje:'Iniciá sesión para continuar'});
+  try {
+    const [rows] = await db.execute('SELECT id_usuario,nombre,correo,rol FROM usuarios WHERE id_usuario=?',[req.session.idUsuario]);
+    if (!rows.length) return res.status(401).json({mensaje:'Sesión no válida'});
+    req.usuario=rows[0]; next();
+  } catch(error) { next(error); }
 }
-
-// Exportar middleware
-module.exports = { autenticarUsuario };
+module.exports={autenticarUsuario};

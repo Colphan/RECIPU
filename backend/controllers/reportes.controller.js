@@ -321,11 +321,170 @@ async function obtenerFotografiaReporte(req, res) {
     }
 }
 
+
+// ======================================
+// SISTEMA DE VOTACIONES
+// ======================================
+
+// Consultar mis votos
+
+async function obtenerMisVotos(req, res) {
+
+    try {
+
+        if (req.usuario.rol !== "ciudadano") {
+
+            return res.status(403).json({
+                mensaje: "Acceso exclusivo para ciudadanos"
+            });
+
+        }
+
+        const votos = await reportesService.obtenerMisVotos(
+            req.usuario.id_usuario
+        );
+
+        return res.status(200).json(votos);
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        return res.status(500).json({
+            mensaje: "Error al consultar los votos"
+        });
+
+    }
+
+}
+
+
+// Procesar una operacion de voto
+
+async function procesarVoto(req, res, apoyar) {
+
+    try {
+
+        if (req.usuario.rol !== "ciudadano") {
+
+            return res.status(403).json({
+                mensaje: "Solo los ciudadanos pueden votar"
+            });
+
+        }
+
+        const idReporte = Number(req.params.id);
+
+        if (!Number.isSafeInteger(idReporte) || idReporte <= 0) {
+
+            return res.status(400).json({
+                mensaje: "Identificador de reporte invalido"
+            });
+
+        }
+
+        const resultado = await reportesService.gestionarVoto(
+            idReporte,
+            req.usuario.id_usuario,
+            apoyar
+        );
+
+        const { codigo, ...datos } = resultado;
+
+        return res.status(codigo).json(datos);
+
+    } catch (error) {
+
+        console.error(error.message);
+
+        return res.status(500).json({
+            mensaje: "Error al procesar el voto"
+        });
+
+    }
+
+}
+
+
+// Apoyar un reporte
+
+async function registrarVoto(req, res) {
+
+    return procesarVoto(req, res, true);
+
+}
+
+
+// Retirar un voto
+
+async function retirarVoto(req, res) {
+
+    return procesarVoto(req, res, false);
+
+}
+
+
+async function obtenerComentarios(req, res) {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return res.status(400).json({mensaje: "Identificador inválido"});
+    try {
+        const comentarios = await reportesService.obtenerComentarios(id);
+        if (comentarios === null) return res.status(404).json({mensaje: "Reporte no encontrado"});
+        return res.json(comentarios);
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({mensaje: "Error al consultar comentarios"});
+    }
+}
+
+async function crearComentario(req, res) {
+    if (req.usuario.rol !== "ciudadano") return res.status(403).json({mensaje: "Solo los ciudadanos pueden comentar"});
+    const id = Number(req.params.id);
+    const contenido = typeof req.body?.contenido === "string" ? req.body.contenido.trim() : "";
+    if (!Number.isSafeInteger(id) || id <= 0 || contenido.length < 3 || contenido.length > 500)
+        return res.status(400).json({mensaje: "Identificador o comentario inválido"});
+    try {
+        const creado = await reportesService.crearComentario(id, req.usuario.id_usuario, contenido);
+        if (!creado) return res.status(404).json({mensaje: "Reporte no encontrado"});
+        return res.status(201).json({mensaje: "Comentario publicado correctamente"});
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({mensaje: "Error al publicar comentario"});
+    }
+}
+
+async function obtenerReportesAdmin(req, res) {
+    if (req.usuario.rol !== "administrador") return res.status(403).json({mensaje: "Acceso exclusivo para administradores"});
+    return obtenerReportesComunidad(req, res);
+}
+
+async function actualizarEstado(req, res) {
+    if (req.usuario.rol !== "administrador") return res.status(403).json({mensaje: "Acceso exclusivo para administradores"});
+    const id = Number(req.params.id);
+    const estado = req.body?.estado;
+    if (!Number.isSafeInteger(id) || id <= 0 || !["Recibido", "En proceso", "Resuelto"].includes(estado))
+        return res.status(400).json({mensaje: "Identificador o estado inválido"});
+    try {
+        if (!await reportesService.actualizarEstado(id, estado)) return res.status(404).json({mensaje: "Reporte no encontrado"});
+        return res.json({mensaje: "Estado actualizado", estado});
+    } catch (error) {
+        console.error(error.message);
+        return res.status(500).json({mensaje: "No fue posible actualizar el estado"});
+    }
+}
+
 module.exports = {
+    obtenerReportesAdmin,
+    actualizarEstado,
     obtenerCategorias,
     crearReporte,
     obtenerMisReportes,
     obtenerReportesComunidad,
     obtenerDetalleReporte,
-    obtenerFotografiaReporte
+    obtenerFotografiaReporte,
+    obtenerMisVotos,
+    registrarVoto,
+    retirarVoto,
+    obtenerComentarios,
+    crearComentario
 };

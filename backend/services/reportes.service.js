@@ -304,12 +304,221 @@ async function obtenerFotografiaReporte(idReporte) {
     return fotografias[0];
 }
 
+
+// ======================================
+// SISTEMA DE VOTACIONES
+// ======================================
+
+// Consultar votos del ciudadano
+
+async function obtenerMisVotos(idUsuario) {
+
+    const [votos] = await db.execute(
+        `SELECT id_reporte
+         FROM votos
+         WHERE id_usuario = ?`,
+        [idUsuario]
+    );
+
+    return votos.map(voto => voto.id_reporte);
+
+}
+
+
+// Registrar o retirar un voto
+
+async function gestionarVoto(idReporte, idUsuario, apoyar) {
+
+    const conexion = await db.getConnection();
+
+    try {
+
+        await conexion.beginTransaction();
+
+        // Consultar y bloquear el reporte
+
+        const [reportes] = await conexion.execute(
+            `SELECT r.id_usuario, e.nombre AS estado
+             FROM reportes r
+             INNER JOIN estados e
+                ON r.id_estado = e.id_estado
+             WHERE r.id_reporte = ?
+             FOR UPDATE`,
+            [idReporte]
+        );
+
+        if (reportes.length === 0) {
+
+            await conexion.rollback();
+
+            return {
+                codigo: 404,
+                mensaje: "Reporte no encontrado"
+            };
+
+        }
+
+        const reporte = reportes[0];
+
+        // Registrar voto
+
+        if (apoyar) {
+
+            // Impedir votar por un reporte propio
+
+            if (Number(reporte.id_usuario) === Number(idUsuario)) {
+
+                await conexion.rollback();
+
+                return {
+                    codigo: 403,
+                    mensaje: "No puedes votar por tu propio reporte"
+                };
+
+            }
+
+            // Impedir nuevos votos en reportes resueltos
+
+            if (reporte.estado.toLowerCase() === "resuelto") {
+
+                await conexion.rollback();
+
+                return {
+                    codigo: 409,
+                    mensaje: "El reporte ya se encuentra resuelto"
+                };
+
+            }
+
+            // Comprobar si el ciudadano ya voto
+
+            const [votosExistentes] = await conexion.execute(
+                `SELECT id_voto
+                 FROM votos
+                 WHERE id_usuario = ?
+                 AND id_reporte = ?`,
+                [idUsuario, idReporte]
+            );
+
+            if (votosExistentes.length === 0) {
+
+                await conexion.execute(
+                    `INSERT INTO votos
+                     (id_usuario, id_reporte)
+                     VALUES (?, ?)`,
+                    [idUsuario, idReporte]
+                );
+
+            }
+
+        } else {
+
+            // Retirar voto
+
+            await conexion.execute(
+                `DELETE FROM votos
+                 WHERE id_usuario = ?
+                 AND id_reporte = ?`,
+                [idUsuario, idReporte]
+            );
+
+        }
+
+        // Consultar votos y urgencia actualizados
+
+        const [resultados] = await conexion.execute(
+            `SELECT c.nivel_urgencia AS urgencia,
+                (SELECT COUNT(*)
+                 FROM votos v
+                 WHERE v.id_reporte = r.id_reporte) AS votos
+             FROM reportes r
+             INNER JOIN categorias c
+                ON r.id_categoria = c.id_categoria
+             WHERE r.id_reporte = ?`,
+            [idReporte]
+        );
+
+        const votos = Number(resultados[0].votos);
+
+        const puntuacion =
+            Number(resultados[0].urgencia) * 10 + votos;
+
+        let prioridad = "Baja";
+
+        if (puntuacion >= 40) {
+
+            prioridad = "Alta";
+
+        } else if (puntuacion >= 20) {
+
+            prioridad = "Media";
+
+        }
+
+        await conexion.commit();
+
+        return {
+            codigo: 200,
+            mensaje: apoyar
+                ? "Voto registrado correctamente"
+                : "Voto retirado correctamente",
+            apoyado: apoyar,
+            votos,
+            prioridad
+        };
+
+    } catch (error) {
+
+        await conexion.rollback();
+
+        throw error;
+
+    } finally {
+
+        conexion.release();
+
+    }
+
+}
+
 // Exportar funciones
+async function obtenerComentarios(idReporte) {
+    const [reportes] = await db.execute("SELECT id_reporte FROM reportes WHERE id_reporte = ?", [idReporte]);
+    if (!reportes.length) return null;
+    const [comentarios] = await db.execute(`SELECT u.nombre, c.contenido, c.fecha_comentario
+        FROM comentarios c JOIN usuarios u ON u.id_usuario = c.id_usuario
+        WHERE c.id_reporte = ? ORDER BY c.fecha_comentario DESC, c.id_comentario DESC`, [idReporte]);
+    return comentarios;
+}
+
+async function crearComentario(idReporte, idUsuario, contenido) {
+    const [resultado] = await db.execute(`INSERT INTO comentarios (id_reporte, id_usuario, contenido)
+        SELECT id_reporte, ?, ? FROM reportes WHERE id_reporte = ?`, [idUsuario, contenido, idReporte]);
+    return resultado.affectedRows > 0;
+}
+
+// Actualizar estado usando el catálogo de MySQL.
+async function actualizarEstado(id, estado) {
+    const [resultado] = await db.execute(
+        `UPDATE reportes r INNER JOIN estados e ON e.nombre = ?
+         SET r.id_estado = e.id_estado WHERE r.id_reporte = ?`, [estado, id]);
+    if (resultado.affectedRows === 0) {
+        const [filas] = await db.execute("SELECT id_reporte FROM reportes WHERE id_reporte = ?", [id]);
+        if (!filas.length) return false;
+    }
+    return true;
+}
+
 module.exports = {
+    actualizarEstado,
     obtenerCategorias,
     crearReporte,
     obtenerMisReportes,
     obtenerReportesComunidad,
     obtenerDetalleReporte,
-    obtenerFotografiaReporte
+    obtenerFotografiaReporte,
+    obtenerMisVotos,
+    gestionarVoto,
+    obtenerComentarios,
+    crearComentario
 };
