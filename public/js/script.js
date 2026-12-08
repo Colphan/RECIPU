@@ -17,7 +17,6 @@ enlacesMenu.forEach(enlace => {
 });
 
 
-// ======================================
 
 // FORMULARIO DE INICIO DE SESIÓN
 
